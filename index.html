@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ゲーム中の感情制御 試作アプリ</title>
+<title>ゲーム中の感情制御 試作アプリ（スマホ版）</title>
 <style>
   :root{
     --bg: #f3f4f6;
@@ -259,6 +259,19 @@
   }
   .mark-badge.show{ opacity: 1; }
 
+  /* ---------- スマホ版：黒い画面で動かす ---------- */
+  .blackout{ position: fixed; inset: 0; z-index: 1000; display: none; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .blackout.show{ display: block; }
+  .blackout-warn{ position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #d61f1f; color: #fff; text-align: center; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+  .blackout-warn.show{ opacity: 1; }
+  .blackout-warn .w1{ font-size: min(22vw, 120px); font-weight: 900; letter-spacing: .1em; }
+  .blackout-warn .w2{ margin-top: 12px; font-size: min(6vw, 32px); font-weight: 700; }
+  .blackout-face{ position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+  .blackout-face.show{ opacity: 1; }
+  .blackout-face video{ width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .blackout-hint{ position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; font-size: 13px; color: #555; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+  .blackout-hint.show{ opacity: 1; }
+
   /* スマホ・タブレット（狭い画面） */
   .mobile-only{ display: none; }
   @media (max-width: 860px){
@@ -374,8 +387,8 @@
       </div>
 
       <div class="row">
-        <label class="field-label" for="decaySlider">時間経過での減点<span class="range-val" id="decayVal">2.0点/秒</span></label>
-        <input type="range" id="decaySlider" min="0.5" max="8" step="0.5" value="2">
+        <label class="field-label" for="decaySlider">時間経過での減点<span class="range-val" id="decayVal">2.5点/秒</span></label>
+        <input type="range" id="decaySlider" min="0.5" max="8" step="0.5" value="2.5">
       </div>
 
       <div class="row">
@@ -420,7 +433,9 @@
         <div class="live-asr-head"><b>リアルタイム文字起こし</b><span id="asrDiag">待機中</span></div>
         <div class="live-asr-body" id="liveTrans"><span class="feed-empty">開始すると、聞き取った言葉がここに出ます（NGワード以外も全部）</span></div>
         <label class="live-asr-opt"><input type="checkbox" id="camOn" checked> カメラを使う　<small>動作中でも切り替えられます。オフにすると、激怒時に自分の顔は映りません。</small></label>
-        <label class="live-asr-opt"><input type="checkbox" id="voiceOn" checked> 声の解析（大きさ・高さ・速さ）を使う　<small>スマホで文字が出ないときは外して開始してください。文字起こしを優先し、NGワードだけで加点します。</small></label>
+        <label class="live-asr-opt"><input type="checkbox" id="voiceOn" checked> 声の解析（大きさ・高さ・速さ）を使う　<small>スマホでも、初期設定でオンです。文字が出ないときだけ外して開始してください（NGワードだけで加点します）。</small></label>
+        <label class="live-asr-opt"><input type="checkbox" id="blackOn" checked> 黒い画面で動かす（スマホ実験用）　<small>基準づくりのあと、画面が黒くなります。画面を2秒長押しすると、操作画面に戻ります。</small></label>
+        <button type="button" class="overlay-btn" id="blackNowBtn" style="display:none; margin-top:6px; color:#111; border-color:#111;">いま黒い画面にする</button>
       </div>
 
       <div class="calib-box" id="calibBox">
@@ -521,7 +536,7 @@
     <div class="chart-legend">
       <span><i class="lg-line"></i>怒りスコア</span>
       <span><i class="lg-dot"></i>NGワードを検知</span>
-      <span><i class="lg-band"></i>激怒(100以上・顔表示)だった間</span>
+      <span><i class="lg-band"></i>表示のきっかけから、70を下回るまで</span>
       <span>背景の色＝平常(緑)／軽い怒り(黄)／怒り(橙)／激怒(赤)</span>
     </div>
     <div class="log-tools">
@@ -530,6 +545,7 @@
       <button class="btn ghost small" id="trendCsvBtn">推移CSV</button>
       <button class="btn ghost small" id="wordCsvBtn">単語CSV</button>
       <button class="btn ghost small" id="uttCsvBtn">発話ログCSV</button>
+      <button class="btn ghost small" id="alertCsvBtn">表示ログCSV</button>
       <button class="btn ghost small" id="recClearBtn">記録を消去</button>
     </div>
     <div class="rec-cols">
@@ -578,6 +594,13 @@
 
 <!-- 条件2：警告マーク -->
 <div class="mark-badge" id="markBadge">イライラ度限界突破を検知</div>
+
+<!-- スマホ版：黒い画面（条件1＝そのまま黒／条件2＝全面が赤＋警告／条件3＝自分の顔） -->
+<div class="blackout" id="blackout">
+  <div class="blackout-warn" id="blackoutWarn"><div class="w1">警告</div><div class="w2">イライラ度限界突破を検知</div></div>
+  <div class="blackout-face" id="blackoutFace"><video id="blackoutVideo" autoplay muted playsinline></video></div>
+  <div class="blackout-hint" id="blackoutHint">画面を2秒長押しすると、操作画面に戻ります</div>
+</div>
 <script>
 (function(){
   const startBtn = document.getElementById('startBtn');
@@ -596,6 +619,14 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   const overlay = document.getElementById('overlay');
   const overlayCloseBtn = document.getElementById('overlayCloseBtn');
   const markBadge = document.getElementById('markBadge');
+  const blackout = document.getElementById('blackout');
+  const blackoutWarn = document.getElementById('blackoutWarn');
+  const blackoutFace = document.getElementById('blackoutFace');
+  const blackoutVideo = document.getElementById('blackoutVideo');
+  const blackoutHint = document.getElementById('blackoutHint');
+  const blackOn = document.getElementById('blackOn');
+  const blackNowBtn = document.getElementById('blackNowBtn');
+  let blackoutActive = false, blackHoldTimer = null, blackHintTimer = null;
   const logBody = document.getElementById('logBody');
   const logTable = document.getElementById('logTable');
   const logEmpty = document.getElementById('logEmpty');
@@ -880,6 +911,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     }
     if(addSum > 0){
       score = Math.min(SCORE_CAP, score + Math.min(addSum, PER_EVENT_CAP));
+      ngCuePending = true;
     }
   }
 
@@ -1056,7 +1088,6 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   });
 
   // ---- start / stop ----
-  try{ if(('ontouchstart' in window) || (navigator.maxTouchPoints > 0)){ document.getElementById('voiceOn').checked = false; } }catch(e){}   // スマホは文字起こしを優先（声の解析は任意）
   startBtn.addEventListener('click', startSystem);
   stopBtn.addEventListener('click', stopSystem);
 
@@ -1099,6 +1130,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   testBtn.addEventListener('click', function(){
     if(calibrating) return;
     score = Math.max(score, TRIGGER_AT + 5);
+    forceShow = true;
     lastWordHit = { t: Date.now(), cat: 'テスト', word: '発火ボタン' };
   });
   clearLogBtn.addEventListener('click', function(){
@@ -1158,6 +1190,8 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     if(has){
       liveVideo.srcObject = stream;
       overlayVideo.srcObject = stream;
+      blackoutVideo.srcObject = stream;
+      blackoutVideo.play().catch(function(){});
       liveVideo.style.display = 'block';
       camBox.querySelector('.placeholder').style.display = 'none';
       overlayVideo.play().catch(function(){});
@@ -1177,7 +1211,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     const want = ev.target.checked;
     if(!want){
       if(stream){ stream.getVideoTracks().forEach(function(t){ t.stop(); stream.removeTrack(t); }); }
-      liveVideo.srcObject = null; overlayVideo.srcObject = null;
+      liveVideo.srcObject = null; overlayVideo.srcObject = null; blackoutVideo.srcObject = null;
       attachCamera();
       applyModeVisual(state === 'triggered');
     } else {
@@ -1291,6 +1325,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
       statusLine.innerHTML = '<span class="ok">稼働中です。まず普段の話し声で基準を取ります（計測欄の「基準づくり」を見てください）。</span>';
     }
 
+    if(voiceOff){ maybeEnterBlackout(); }
     loop();
   }
 
@@ -1309,6 +1344,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   let recLastSample = 0;
   let samples = [];       // { t:経過秒, clock, score, vol, rate, level }
   let ngEvents = [];      // { t, word, cat, pts }
+  let alerts = [];        // 警告・画面表示の記録 { t, kind, score, cause, shown }
   let bands = [];         // 顔表示ライン超えの区間 { t0, t1|null }
   let utterances = [];    // { t, clock, text, score }
   let wordCounts = {};    // key → { word, count, ng }
@@ -1367,7 +1403,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   function clockOf(){ return new Date().toLocaleTimeString('ja-JP'); }
 
   function resetSession(){
-    recStart = 0; recLastSample = 0; samples = []; ngEvents = []; bands = []; utterances = []; wordCounts = {}; hoverIdx = -1;
+    recStart = 0; recLastSample = 0; samples = []; ngEvents = []; alerts = []; bands = []; utterances = []; wordCounts = {}; hoverIdx = -1;
     resetTranscript();
     renderRecord();
   }
@@ -1396,6 +1432,11 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   function recNgEvent(word, cat, pts){
     if(!recStart) return;
     ngEvents.push({ t: elapsedSec(), word: word, cat: cat, pts: pts });
+  }
+  const ALERT_KIND = { ng: 'NGワード', score: 'スコア70以上が続いた', test: 'テスト' };
+  function recAlert(kind, cause){
+    if(!recStart) return;
+    alerts.push({ t: elapsedSec(), kind: ALERT_KIND[kind] || kind, score: Math.round(score * 10) / 10, cause: cause || '', shown: currentMode !== 'none' });
   }
   function recTriggerStart(){ if(recStart) bands.push({ t0: elapsedSec(), t1: null }); }
   function recTriggerEnd(){
@@ -1444,7 +1485,8 @@ const gaugeCircle = document.getElementById('gaugeCircle');
         '<span>軽い怒り <b>' + sp('軽い怒り') + '</b></span>' +
         '<span>怒り <b>' + sp('怒り') + '</b></span>' +
         '<span>激怒 <b>' + sp('激怒') + '</b></span>' +
-        '<span>顔表示 <b>' + bands.length + '回</b></span>' +
+        '<span>表示 <b>' + alerts.length + '回</b></span>' +
+        '<span>（NG ' + alerts.filter(function(a){ return a.kind === ALERT_KIND.ng; }).length + '／スコア ' + alerts.filter(function(a){ return a.kind === ALERT_KIND.score; }).length + '）</span>' +
         '<span>NG検知 <b>' + ngEvents.length + '回</b></span>' +
         '<span>発話 <b>' + utterances.length + '件</b></span>';
     }
@@ -1645,6 +1687,9 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   document.getElementById('uttCsvBtn').addEventListener('click', function(){
     saveCsv(['経過秒', '時刻', 'その時のスコア', '発話'], utterances.map(function(u){ return [u.t.toFixed(1), u.clock, u.score, u.text]; }), 'anger_utterances');
   });
+  document.getElementById('alertCsvBtn').addEventListener('click', function(){
+    saveCsv(['経過秒', 'きっかけ', 'その時のスコア', '条件', '原因', '実際に表示した'], alerts.map(function(a){ return [a.t.toFixed(1), a.kind, a.score, currentMode, a.cause, a.shown ? '○' : '（条件1：表示なし）']; }), 'anger_alerts');
+  });
   document.getElementById('chartPngBtn').addEventListener('click', function(){
     if(samples.length === 0){ statusLine.innerHTML = '<span class="err">記録がまだありません。</span>'; return; }
     drawChart();
@@ -1698,6 +1743,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     I.s = samples.length; I.n = ngEvents.length; I.u = utterances.length;
     if(final){
       c.bands = bands.map(function(b){ return [Math.round(b.t0 * 10) / 10, b.t1 === null ? '' : Math.round(b.t1 * 10) / 10]; });
+      c.alerts = alerts.map(function(a){ return [Math.round(a.t * 10) / 10, a.kind, a.score, currentMode, a.cause, a.shown ? 1 : 0]; });
       c.words = Object.keys(wordCounts).map(function(k){ const w = wordCounts[k]; return [w.word, w.count, w.ng ? 1 : 0]; });
     }
     Uplink.seq++;
@@ -1768,6 +1814,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
       utt: utterances.map(function(x){ return [Math.round(x.t * 10) / 10, x.clock, x.text, x.score]; }),
       logs: logs.slice().reverse().map(function(l){ return [l.time, l.mode, l.genre, l.duration, l.cause]; }),
       bands: bands.map(function(b){ return [Math.round(b.t0 * 10) / 10, b.t1 === null ? '' : Math.round(b.t1 * 10) / 10]; }),
+      alerts: alerts.map(function(a){ return [Math.round(a.t * 10) / 10, a.kind, a.score, currentMode, a.cause, a.shown ? 1 : 0]; }),
       words: Object.keys(wordCounts).map(function(k){ const w = wordCounts[k]; return [w.word, w.count, w.ng ? 1 : 0]; })
     };
     const text = JSON.stringify(bundle);
@@ -1815,6 +1862,9 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     badgeSpeech.textContent = '音声認識：停止中';
     badgeSpeech.classList.remove('on');
 
+    resetAlertState();
+    exitBlackout();
+    blackNowBtn.style.display = 'none';
     overlay.classList.remove('show');
     markBadge.classList.remove('show');
     score = 0;
@@ -1864,6 +1914,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     pitchBaseline = null;
     pitchSmoothed = null;
     pitchRateNow = 0;
+    resetAlertState();
     if(state === 'triggered'){ state = 'calm'; applyModeVisual(false); }
     calibBox.className = 'calib-box active';
     calibFill.style.width = '0%';
@@ -1880,6 +1931,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     rmsSmoothed = baseRms;
     calibrating = false;
     score = 0;
+    maybeEnterBlackout();
     calibBox.className = 'calib-box done';
     calibFill.style.width = '100%';
     calibText.innerHTML = '<b>基準を取得しました</b>：話し声の大きさ ' + Math.round(baseRms * 100 * 3.2) +
@@ -2182,26 +2234,103 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     return '声（音量）';
   }
 
-  // 100に達したら顔表示、その後70を下回ったら「冷静になった」とみなして秒数を記録
+  // ---- 表示のルール（スマホ版）----
+  // 出す：①スコアが70以上で1.5秒続いたとき ②NGワードが出たとき（すぐ）
+  // 消す：出してから4秒で、スコアが高くても消す
+  // 次に出す：消えてから10秒たち、さらに新しいきっかけ（NGワード、または前に出したときよりスコアが上）があったとき
+  const SHOW_HOLD_MS = 1500;
+  const SHOW_DURATION_MS = 4000;
+  const SHOW_COOLDOWN_MS = 10000;
+  let displaying = false, hideTimer = null, lastHideTs = -Infinity, lastShownScore = 0, aboveSince = null, ngCuePending = false, forceShow = false;
+
+  function resetAlertState(){
+    if(hideTimer){ clearTimeout(hideTimer); hideTimer = null; }
+    displaying = false; lastHideTs = -Infinity; lastShownScore = 0; aboveSince = null; ngCuePending = false; forceShow = false;
+  }
+
+  function showAlert(kind){
+    state = 'triggered';
+    triggerStartTime = Date.now();
+    triggerCause = (lastWordHit && Date.now() - lastWordHit.t < 6000)
+      ? '[' + lastWordHit.cat + '] ' + lastWordHit.word
+      : causeLabel();
+    displaying = true;
+    lastShownScore = score;
+    applyModeVisual(true);
+    recTriggerStart();
+    recAlert(kind, triggerCause);
+    if(hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(function(){
+      hideTimer = null;
+      displaying = false;
+      lastHideTs = Date.now();
+      applyModeVisual(false);
+    }, SHOW_DURATION_MS);
+  }
+
   function evaluateThreshold(){
-    if(state === 'calm' && score >= TRIGGER_AT){
-      state = 'triggered';
-      triggerStartTime = Date.now();
-      triggerCause = (lastWordHit && Date.now() - lastWordHit.t < 6000)
-        ? '[' + lastWordHit.cat + '] ' + lastWordHit.word
-        : causeLabel();
-      applyModeVisual(true);
-      recTriggerStart();
-    } else if(state === 'triggered' && score < ANGRY_AT){
+    const now = Date.now();
+    if(score >= ANGRY_AT){ if(aboveSince === null) aboveSince = now; } else { aboveSince = null; }
+    if(!displaying){
+      const cooled = (now - lastHideTs) >= SHOW_COOLDOWN_MS;
+      if(forceShow){ showAlert('test'); }
+      else if(cooled){
+        if(ngCuePending){ showAlert('ng'); }
+        else if(aboveSince !== null && (now - aboveSince) >= SHOW_HOLD_MS && score > lastShownScore){ showAlert('score'); }
+      }
+    }
+    forceShow = false;
+    ngCuePending = false;   // 表示できなかったときのNGワードは、持ち越さない
+    // 記録：表示のきっかけのあと、スコアが70を下回ったら「冷静になった」とみなして秒数を記録
+    if(state === 'triggered' && score < ANGRY_AT){
       recTriggerEnd();
       const duration = ((Date.now() - triggerStartTime) / 1000).toFixed(1);
       addLog(duration, triggerCause);
       state = 'calm';
-      applyModeVisual(false);
     }
   }
 
+  // ---- スマホ版：黒い画面 ----
+  function enterBlackout(){
+    if(!running || calibrating) return;
+    blackoutActive = true;
+    blackout.classList.add('show');
+    blackoutHint.classList.add('show');
+    clearTimeout(blackHintTimer);
+    blackHintTimer = setTimeout(function(){ blackoutHint.classList.remove('show'); }, 5000);
+    overlay.classList.remove('show');
+    markBadge.classList.remove('show');
+    applyModeVisual(state === 'triggered');
+    blackNowBtn.style.display = 'none';
+  }
+  function exitBlackout(){
+    blackoutActive = false;
+    clearTimeout(blackHoldTimer);
+    clearTimeout(blackHintTimer);
+    blackout.classList.remove('show');
+    blackoutHint.classList.remove('show');
+    blackoutWarn.classList.remove('show');
+    blackoutFace.classList.remove('show');
+    if(running && !calibrating){ blackNowBtn.style.display = 'inline-block'; } else { blackNowBtn.style.display = 'none'; }
+    applyModeVisual(state === 'triggered');
+  }
+  function maybeEnterBlackout(){ if(blackOn.checked) enterBlackout(); }
+  blackout.addEventListener('pointerdown', function(){
+    clearTimeout(blackHoldTimer);
+    blackHoldTimer = setTimeout(exitBlackout, 2000);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){
+    blackout.addEventListener(ev, function(){ clearTimeout(blackHoldTimer); });
+  });
+  blackNowBtn.addEventListener('click', enterBlackout);
+
   function applyModeVisual(isTriggered){
+    if(blackoutActive){
+      const hasVid = stream && stream.getVideoTracks().length > 0;
+      blackoutWarn.classList.toggle('show', !!isTriggered && currentMode === 'mark');
+      blackoutFace.classList.toggle('show', !!isTriggered && currentMode === 'mirror' && !!hasVid);
+      return;   // 条件1は、黒いまま何も変えない
+    }
     if(currentMode === 'mirror'){
       const hasVideo = stream && stream.getVideoTracks().length > 0;
       overlayVideo.style.display = hasVideo ? 'block' : 'none';
