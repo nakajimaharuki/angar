@@ -347,7 +347,7 @@
   /* ---------- ゲームのプラットフォーム風（暗い背景） ---------- */
   body.pt{ background:#171d25; color:#c7d5e0; font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",Meiryo,system-ui,sans-serif; }
   body.pt h1{ color:#fff; font-size:20px; font-weight:700; letter-spacing:.04em; margin:0; }
-  body.pt .hdr{ display:block; margin:56px 0 22px; padding:0 0 14px; border-bottom:1px solid #2a3f55; }
+  body.pt .hdr{ display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:46px; margin:-24px 0 26px; padding:0; text-align:center; }
   body.pt .hdr .av{ display:none; }
   body.pt .hdr .av-x{ width:46px; height:46px; flex:none; border-radius:4px; background:linear-gradient(135deg,#66c0f4,#2a75bb); color:#0e1620; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; }
   body.pt .hdr .tt{ min-width:0; }
@@ -394,7 +394,10 @@
 
   /* ---------- 彩度を落とした配色・枠線なし（上の指定を上書き） ---------- */
   body.pt{ background:#15171a; color:#d3d6db; }
-  body.pt .hdr{ border:0; padding-bottom:6px; }
+  body.pt .hdr .st.ready{ display:none; }
+  body.pt .hdr{ position:relative; }
+  body.pt .hdr h1{ font-family:'Exo 2','BIZ UDPGothic',sans-serif; font-weight:800; letter-spacing:.12em; font-size:24px; }
+  body.pt .hdr .st{ position:absolute; left:0; right:0; top:calc(50% + 14px); justify-content:center; margin:0; }
   body.pt .hdr .st{ color:#9298a2; } body.pt .hdr .st::before{ background:#9298a2; }
   body.pt .hdr .st.ready{ color:#a89cf0; } body.pt .hdr .st.ready::before{ background:#a89cf0; }
   body.pt .hdr .st.calib{ color:#e8c35c; } body.pt .hdr .st.calib::before{ background:#e8c35c; }
@@ -520,7 +523,7 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Exo+2:wght@600;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <script>try{var _q=new URLSearchParams(location.search);if(!_q.get('admin'))document.body.classList.add('pt');}catch(e){}</script>
@@ -2809,7 +2812,8 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   // ---- 見出し（アバター・名前・状態）。名前は APP_TITLE を書き換える ----
   (function(){
     if(!document.body.classList.contains('pt')) return;
-    const APP_TITLE = 'ゲームの記録';   // ←アプリの名前（あとで決める）
+    const APP_TITLE = 'reco';   // ←アプリの名前
+    document.title = APP_TITLE;
     const h1 = document.querySelector('h1');
     h1.textContent = APP_TITLE;
     const code = (document.getElementById('upCode').value || '').trim();
