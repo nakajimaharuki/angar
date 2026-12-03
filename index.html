@@ -291,13 +291,287 @@
     .feed-row{ grid-template-columns: 70px 1fr auto; }
     .feed-cat{ display: none; }
   }
+
+  /* ---------- 通常の表示（?admin=1 を付けたときだけ、設定・記録の全部入り画面） ---------- */
+  body.pt{ background:#f3f0ea; color:#26231f; font-size:16px; padding:36px 22px 56px; }
+  body.pt .wrap{ max-width:440px; }
+  body.pt h1{ font-size:22px; font-weight:600; margin:44px 0 26px; letter-spacing:.02em; }
+  body.pt .lede, body.pt .disclaimer, body.pt #fileWarn, body.pt .mobile-note,
+  body.pt .grid > .panel:first-child, body.pt footer,
+  body.pt .gauge-wrap, body.pt .judge-wrap, body.pt .meter-bar-wrap, body.pt .badge-row,
+  body.pt .test-trigger, body.pt .live-asr, body.pt .monitor-top, body.pt .grid .panel h2,
+  body.pt #upBadge{ display:none !important; }
+  body.pt .grid{ display:block; }
+  body.pt .grid > .panel{ background:transparent; border:0; padding:0; }
+  body.pt .mobile-only{ display:block; }
+  body.pt .mobile-bar{ margin:0 0 20px; }
+  body.pt .btn{ min-height:54px; font-size:17px; font-weight:600; border-radius:14px; background:#3b4a3f; border-color:#3b4a3f; }
+  body.pt .btn:hover{ background:#2f3b33; }
+  body.pt .btn.stop{ background:transparent; color:#7a2e2a; border-color:#7a2e2a; }
+  body.pt .status-line{ font-size:14.5px; color:#5d574e; min-height:0; }
+  body.pt .calib-box{ background:#fff; border:0; border-radius:14px; padding:16px 18px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  body.pt .calib-box.active{ background:#fbf3dc; }
+  body.pt .calib-box.done{ background:#e8f0e6; }
+  body.pt .calib-text{ font-size:15.5px; }
+  body.pt .meter-bar-track{ height:6px; }
+  body.pt .meter-bar-fill{ background:#3b4a3f; }
+  body.pt .wrap > .panel{ background:#fff; border:0; border-radius:14px; padding:18px 18px 22px; margin-top:24px !important; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  body.pt .wrap > .panel h2{ font-size:16px; font-weight:600; }
+  body.pt .log-tools .btn{ min-height:44px; font-size:14px; border-radius:10px; }
+  body.pt .log-tools .btn.ghost{ background:#fff; color:#3b4a3f; border-color:#c9c3b8; }
+  body.pt .uplink-note{ background:transparent; border:0; padding:0; margin:22px 0 20px; font-size:12.5px; color:#7a746a; }
+  body.pt .ptnote{ display:block; margin:14px 0 0; font-size:13.5px; color:#5d574e; }
+  .ptnote{ display:none; }
+
+  /* ---------- メニュー（左上の三本線） ---------- */
+  .menu-btn, .drawer, .drawer-back{ display:none; }
+  body.pt .menu-btn{ display:flex; position:fixed; top:12px; left:12px; z-index:500; width:46px; height:46px; align-items:center; justify-content:center; flex-direction:column; gap:5px; background:#fff; border:0; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.14); cursor:pointer; padding:0; }
+  body.pt .menu-btn i{ display:block; width:20px; height:2px; background:#3b4a3f; border-radius:2px; }
+  body.pt .drawer-back{ display:block; position:fixed; inset:0; z-index:600; background:rgba(30,26,20,.38); opacity:0; pointer-events:none; transition:opacity .2s; }
+  body.pt .drawer-back.show{ opacity:1; pointer-events:auto; }
+  body.pt .drawer{ display:block; position:fixed; top:0; bottom:0; left:0; z-index:700; width:min(340px,88vw); background:#f3f0ea; transform:translateX(-102%); transition:transform .22s ease; overflow-y:auto; padding:18px 18px 40px; box-shadow:2px 0 12px rgba(0,0,0,.18); }
+  body.pt .drawer.show{ transform:none; }
+  body.pt .drawer h3{ margin:22px 0 8px; font-size:13px; font-weight:600; color:#7a746a; letter-spacing:.06em; }
+  body.pt .drawer h3:first-of-type{ margin-top:8px; }
+  .drawer-head{ display:flex; justify-content:space-between; align-items:center; font-size:18px; font-weight:600; }
+  .drawer-close{ border:0; background:transparent; font-size:26px; line-height:1; padding:4px 8px; cursor:pointer; color:#3b4a3f; }
+  .dopt{ display:flex; gap:10px; align-items:flex-start; padding:11px 12px; margin-bottom:6px; background:#fff; border-radius:12px; cursor:pointer; font-size:15px; }
+  .dopt input{ margin-top:4px; accent-color:#3b4a3f; }
+  .dopt.on{ outline:2px solid #3b4a3f; }
+  .dopt small{ display:block; color:#7a746a; font-size:12.5px; }
+  .dnote{ font-size:12.5px; color:#7a746a; margin:4px 2px 0; line-height:1.6; }
+  .drawer details{ background:#fff; border-radius:12px; margin-bottom:6px; padding:0 14px; }
+  .drawer summary{ padding:12px 0; font-size:15px; cursor:pointer; }
+  .drawer details p{ margin:0 0 12px; font-size:14px; line-height:1.75; color:#4a453d; }
+
+  /* ---------- ゲームのプラットフォーム風（暗い背景） ---------- */
+  body.pt{ background:#171d25; color:#c7d5e0; font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",Meiryo,system-ui,sans-serif; }
+  body.pt h1{ color:#fff; font-size:20px; font-weight:700; letter-spacing:.04em; margin:0; }
+  body.pt .hdr{ display:block; margin:56px 0 22px; padding:0 0 14px; border-bottom:1px solid #2a3f55; }
+  body.pt .hdr .av{ display:none; }
+  body.pt .hdr .av-x{ width:46px; height:46px; flex:none; border-radius:4px; background:linear-gradient(135deg,#66c0f4,#2a75bb); color:#0e1620; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; }
+  body.pt .hdr .tt{ min-width:0; }
+  body.pt .hdr .st{ display:inline-flex; align-items:center; gap:6px; margin-top:4px; font-size:12.5px; color:#8fa3b5; }
+  body.pt .hdr .st::before{ content:''; width:8px; height:8px; border-radius:50%; background:#8fa3b5; }
+  body.pt .hdr .st.ready{ color:#a3cf06; } body.pt .hdr .st.ready::before{ background:#a3cf06; }
+  body.pt .hdr .st.calib{ color:#ffc82c; } body.pt .hdr .st.calib::before{ background:#ffc82c; animation:pulse 1.2s infinite; }
+  body.pt .hdr .st.run{ color:#66c0f4; } body.pt .hdr .st.run::before{ background:#66c0f4; animation:pulse 1.6s infinite; }
+  @keyframes pulse{ 50%{ opacity:.25; } }
+  body.pt .btn{ background:#4c9a2a; border:0; border-radius:2px; color:#fff; font-size:17px; font-weight:700; letter-spacing:.03em; }
+  body.pt .btn:hover{ background:#5cae36; }
+  body.pt .btn.stop{ background:transparent; border:1px solid #c94a4a; color:#ff8a8a; }
+  body.pt .btn.ghost{ background:rgba(255,255,255,.1); color:#fff; border:0; }
+  body.pt .status-line{ color:#8fa3b5; } body.pt .status-line .ok{ color:#a3cf06; } body.pt .status-line .err{ color:#ff8a8a; }
+  body.pt .ptnote{ color:#8fa3b5; }
+  body.pt .calib-box{ background:#1b2838; border:1px solid #2f4a63; border-radius:2px; box-shadow:none; color:#c7d5e0; }
+  body.pt .calib-box.active{ background:#2b2a1a; border-color:#8a6d1a; }
+  body.pt .calib-box.done{ background:#1c2f22; border-color:#3d6b45; }
+  body.pt .calib-sub{ color:#8fa3b5; }
+  body.pt .meter-bar-track{ background:#0e1620; } body.pt .meter-bar-fill{ background:#66c0f4; }
+  body.pt .uplink-note{ color:#6c7f90; }
+  body.pt .wrap > .panel{ background:#1b2838; border:1px solid #2a3f55; border-radius:2px; box-shadow:none; color:#c7d5e0; }
+  body.pt .wrap > .panel h2{ color:#fff; } body.pt .wrap > .panel h2 .count{ color:#66c0f4; }
+  body.pt .rec-summary, body.pt .calib-sub, body.pt .rec-sub, body.pt .chart-legend, body.pt .feed-empty, body.pt .log-empty{ color:#8fa3b5; }
+  body.pt .rec-summary b{ color:#fff; }
+  body.pt .chart-box{ border-radius:4px; overflow:hidden; }
+  body.pt .word-row .track{ background:#0e1620; } body.pt .word-row .n{ color:#8fa3b5; }
+  body.pt .chart-tip{ background:#0e1620; color:#fff; border-color:#2a3f55; }
+  body.pt .utt-wrap{ border-color:#2a3f55; background:#0e1620; } body.pt .utt-row{ border-color:#1f3144; }
+  body.pt .utt-row .t, body.pt .utt-row .s{ color:#6c7f90; }
+  body.pt .log-tools .btn{ border-radius:2px; color:#fff; }
+  body.pt .log-tools .btn.ghost{ background:rgba(255,255,255,.1); color:#fff; border:0; }
+  body.pt .chart-legend span:nth-child(n+3){ display:none; }
+  body.pt .lg-line{ border-top-color:#66c0f4; } body.pt .lg-dot{ background:#fff; box-shadow:none; }
+  body.pt .http-warn{ background:#3a1f22; color:#ffb3b3; border-color:#8a3a3a; }
+  body.pt .menu-btn{ background:#1b2838; border:1px solid #2f4a63; border-radius:2px; box-shadow:none; }
+  body.pt .menu-btn i{ background:#fff; }
+  body.pt .drawer{ background:#171d25; color:#c7d5e0; border-right:1px solid #2a3f55; }
+  body.pt .drawer-head{ color:#fff; } body.pt .drawer-close{ color:#66c0f4; }
+  body.pt .drawer h3{ color:#6c7f90; }
+  body.pt .dopt{ background:#1b2838; border-radius:4px; color:#c7d5e0; } body.pt .dopt.on{ outline:2px solid #66c0f4; } body.pt .dopt input{ accent-color:#66c0f4; } body.pt .dopt small{ color:#8fa3b5; }
+  body.pt .dnote{ color:#6c7f90; }
+  body.pt .drawer details{ background:#1b2838; border-radius:4px; } body.pt .drawer summary{ color:#fff; } body.pt .drawer details p{ color:#a9bccb; }
+
+  /* ---------- 彩度を落とした配色・枠線なし（上の指定を上書き） ---------- */
+  body.pt{ background:#15171a; color:#d3d6db; }
+  body.pt .hdr{ border:0; padding-bottom:6px; }
+  body.pt .hdr .st{ color:#9298a2; } body.pt .hdr .st::before{ background:#9298a2; }
+  body.pt .hdr .st.ready{ color:#a89cf0; } body.pt .hdr .st.ready::before{ background:#a89cf0; }
+  body.pt .hdr .st.calib{ color:#e8c35c; } body.pt .hdr .st.calib::before{ background:#e8c35c; }
+  body.pt .hdr .st.run{ color:#6fb8e0; } body.pt .hdr .st.run::before{ background:#6fb8e0; }
+  body.pt .btn{ background:#7C6DC5; } body.pt .btn:hover{ background:#8b7dd0; }
+  body.pt .btn.stop{ background:transparent; border:0; box-shadow:inset 0 0 0 1px #a8605c; color:#e19a94; }
+  body.pt .btn.ghost, body.pt .log-tools .btn.ghost{ background:rgba(255,255,255,.08); color:#fff; }
+  body.pt .status-line{ color:#9298a2; } body.pt .status-line .ok{ color:#a89cf0; } body.pt .status-line .err{ color:#e19a94; }
+  body.pt .ptnote, body.pt .uplink-note{ color:#7d828b; }
+  body.pt .calib-box{ background:#1d2024; border:0; color:#d3d6db; }
+  body.pt .calib-box.active{ background:#252319; border:0; }
+  body.pt .calib-box.done{ background:#1f1d2c; border:0; }
+  body.pt .calib-sub, body.pt .rec-summary, body.pt .rec-sub, body.pt .chart-legend, body.pt .feed-empty, body.pt .log-empty{ color:#9298a2; }
+  body.pt .meter-bar-track{ background:#0f1113; } body.pt .meter-bar-fill{ background:#6fb8e0; }
+  body.pt .wrap > .panel{ background:#1d2024; border:0; color:#d3d6db; }
+  body.pt .wrap > .panel h2 .count{ color:#6fb8e0; }
+  body.pt .word-row .track{ background:#0f1113; } body.pt .word-row .n{ color:#9298a2; }
+  body.pt .utt-wrap{ border:0; background:#15171a; } body.pt .utt-row{ border-color:#23272c; }
+  body.pt .chart-tip{ background:#0f1113; border:0; color:#fff; }
+  body.pt .lg-line{ border-top-color:#6fb8e0; }
+  body.pt .menu-btn{ background:#1d2024; border:0; }
+  body.pt .drawer{ background:#15171a; border:0; box-shadow:2px 0 16px rgba(0,0,0,.5); }
+  body.pt .drawer-close{ color:#d3d6db; } body.pt .drawer h3{ color:#7d828b; }
+  body.pt .dopt{ background:#1d2024; } body.pt .dopt.on{ outline:0; background:#2a2f35; } body.pt .dopt input{ accent-color:#a89cf0; } body.pt .dopt small, body.pt .dnote{ color:#8a8f98; }
+  body.pt .drawer details{ background:#1d2024; } body.pt .drawer details p{ color:#aeb3bb; }
+  body.pt .http-warn{ background:#2a1f20; color:#e19a94; border:0; }
+
+  /* ---------- 角を丸く ---------- */
+  body.pt .btn, body.pt .log-tools .btn{ border-radius:14px; }
+  body.pt .wrap > .panel{ border-radius:20px; }
+  body.pt .calib-box{ border-radius:16px; }
+  body.pt .chart-box{ border-radius:14px; }
+  body.pt .utt-wrap{ border-radius:14px; }
+  body.pt .chart-tip{ border-radius:10px; }
+  body.pt .menu-btn{ border-radius:14px; }
+  body.pt .dopt, body.pt .drawer details{ border-radius:14px; }
+  body.pt .meter-bar-track, body.pt .meter-bar-fill, body.pt .word-row .track, body.pt .word-row .bar{ border-radius:999px; }
+  body.pt .http-warn{ border-radius:14px; }
+  body.pt .chart-legend, body.pt #wordNote{ display:none; }
+
+  /* ---------- 開始前のポップ／説明リンク／すき間 ---------- */
+  body.pt .calib-box:not(.active):not(.done){ display:none; }
+  body.pt .uplink-note, body.pt .ptnote{ display:none !important; }
+  body.pt .log-tools{ display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 22px; }
+  body.pt .log-tools .btn{ margin:0; width:auto; padding-left:14px; padding-right:14px; font-size:13.5px; }
+  body.pt #shareBtn{ order:0; }
+  body.pt #chartPngBtn{ order:1; } body.pt #trendCsvBtn{ order:2; } body.pt #wordCsvBtn{ order:3; }
+  body.pt #alertCsvBtn{ order:4; } body.pt #uttCsvBtn{ order:5; }
+  body.pt .rec-summary{ margin:0 0 16px; }
+  body.pt .chart-box{ margin-top:4px; }
+  body.pt .rec-cols{ gap:26px; }
+  body.pt .wrap > .panel{ padding:22px 20px 26px; }
+  body.pt .wrap > .panel{ border:1px solid rgba(255,255,255,.1); }
+  .infolink{ display:none; }
+  body.pt #recClearBtn{ order:6; flex:1 0 100%; margin-top:10px; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:rgba(224,120,112,.12); color:#e8928a; }
+  body.pt #recClearBtn:hover{ background:rgba(224,120,112,.2); }
+  body.pt .modal .mbtns .btn.danger{ background:#c4605a; }
+  body.pt .mobile-bar{ position:relative; margin-bottom:34px; }
+  body.pt .mobile-bar .status-line{ padding-right:40px; }
+  body.pt .infolink{ display:flex; position:absolute; right:0; top:60px; width:24px; height:24px; align-items:center; justify-content:center; padding:0; border:0; border-radius:50%; background:rgba(255,255,255,.1); color:#cfd2d8; font:inherit; font-size:12px; cursor:pointer; }
+  body.pt .infolink:hover{ background:rgba(255,255,255,.14); }
+  .modal-back{ display:none; }
+  body.pt .modal-back{ display:flex; position:fixed; inset:0; z-index:800; align-items:center; justify-content:center; padding:22px; background:rgba(8,9,11,.6); opacity:0; pointer-events:none; transition:opacity .18s; }
+  body.pt .modal-back.show{ opacity:1; pointer-events:auto; }
+  body.pt .modal{ width:min(380px,100%); max-height:86vh; overflow-y:auto; padding:24px 22px 20px; background:#1d2024; color:#d3d6db; border-radius:22px; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  body.pt .modal h2{ margin:0 0 12px; font-size:17px; color:#fff; font-weight:600; }
+  body.pt .modal p{ margin:0 0 12px; font-size:14.5px; line-height:1.8; color:#c4c8cf; }
+  body.pt .modal .mbtns{ display:flex; gap:10px; margin-top:18px; }
+  body.pt .modal .mbtns .btn{ flex:1; min-height:48px; font-size:16px; }
+  body.pt .modal .mbtns .btn.sub{ background:rgba(255,255,255,.08); color:#fff; flex:.7; }
+
+  /* ---------- メニューの説明（タップでポップ・動く図つき） ---------- */
+  body.pt .dcat{ display:flex; align-items:center; justify-content:space-between; width:100%; margin:0 0 6px; padding:14px 16px; border:0; border-radius:14px; background:#1d2024; color:#e6e8ec; font:inherit; font-size:15px; text-align:left; cursor:pointer; }
+  body.pt .dcat i{ font-style:normal; color:#7d828b; font-size:20px; line-height:1; }
+  body.pt .dcat:hover{ background:#252a30; }
+  body.pt .modal .anim{ height:128px; margin:-4px -6px 14px; border-radius:16px; background:#121417; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  body.pt .modal #infoBody p{ margin:0 0 10px; }
+  /* 波形 */
+  .a-wave{ display:flex; align-items:center; gap:6px; height:70px; }
+  .a-wave b{ display:block; width:7px; height:100%; border-radius:4px; background:#9fb8c8; transform-origin:center; animation:wv 1.1s ease-in-out infinite; }
+  .a-wave b:nth-child(2){ animation-delay:.12s; } .a-wave b:nth-child(3){ animation-delay:.24s; } .a-wave b:nth-child(4){ animation-delay:.36s; }
+  .a-wave b:nth-child(5){ animation-delay:.48s; } .a-wave b:nth-child(6){ animation-delay:.6s; } .a-wave b:nth-child(7){ animation-delay:.72s; }
+  @keyframes wv{ 0%,100%{ transform:scaleY(.2); } 50%{ transform:scaleY(1); } }
+  /* 手順 */
+  .a-steps{ display:flex; gap:5px; align-items:center; }
+  .a-steps span{ white-space:nowrap; padding:9px 7px; border-radius:12px; background:#1d2024; color:#7d828b; font-size:12px; animation:stp 8s infinite; }
+  .a-steps span:nth-child(2){ animation-delay:2s; } .a-steps span:nth-child(3){ animation-delay:4s; } .a-steps span:nth-child(4){ animation-delay:6s; }
+  @keyframes stp{ 0%{ background:#1d2024; color:#7d828b; } 4%,22%{ background:#7C6DC5; color:#fff; } 28%,100%{ background:#1d2024; color:#7d828b; } }
+  /* 基準づくり */
+  .a-base{ width:78%; }
+  .a-base .bar{ height:6px; border-radius:6px; background:#23272c; margin-top:14px; overflow:hidden; }
+  .a-base .bar i{ display:block; height:100%; width:0; background:#9fb8c8; animation:fill 4.5s linear infinite; }
+  .a-base .t{ display:flex; justify-content:space-between; margin-top:6px; font-size:11.5px; color:#7d828b; }
+  @keyframes fill{ 0%{ width:0; } 90%,100%{ width:100%; } }
+  /* 長押し */
+  .a-hold svg{ display:block; }
+  .a-hold .ring{ stroke-dasharray:113; stroke-dashoffset:113; animation:hold 3s ease-in-out infinite; }
+  @keyframes hold{ 0%{ stroke-dashoffset:113; } 66%,100%{ stroke-dashoffset:0; } }
+  .a-hold .lab{ animation:holdl 3s infinite; }
+  @keyframes holdl{ 0%,60%{ opacity:.35; } 70%,100%{ opacity:1; } }
+  /* 送られるもの */
+  .a-priv{ display:flex; flex-direction:column; gap:10px; width:84%; font-size:13px; }
+  .a-priv div{ display:flex; align-items:center; gap:10px; color:#c4c8cf; }
+  .a-priv .tag{ flex:none; width:64px; text-align:center; padding:3px 0; border-radius:8px; font-size:11.5px; background:#23272c; color:#9298a2; }
+  .a-priv .tag.out{ background:rgba(124,109,197,.28); color:#d7d0ff; }
+  .a-priv .mv{ position:relative; flex:1; height:2px; background:#2a2f35; overflow:hidden; }
+  .a-priv .mv::after{ content:''; position:absolute; top:0; left:-30%; width:30%; height:2px; background:#a89cf0; animation:mv 1.6s linear infinite; }
+  @keyframes mv{ to{ left:100%; } }
+  /* 見方 */
+  .a-chart .ln{ stroke-dasharray:260; stroke-dashoffset:260; animation:draw 4.2s ease-in-out infinite; }
+  .a-chart .rd{ stroke-dasharray:260; stroke-dashoffset:260; animation:draw 4.2s ease-in-out infinite; }
+  .a-chart .bl{ opacity:0; animation:fadeb 4.2s infinite; }
+  @keyframes draw{ 0%{ stroke-dashoffset:260; } 70%,100%{ stroke-dashoffset:0; } }
+  @keyframes fadeb{ 0%,50%{ opacity:0; } 75%,100%{ opacity:1; } }
+  /* うまく動かないとき */
+  .a-help{ display:flex; flex-direction:column; gap:8px; font-size:13px; color:#c4c8cf; }
+  .a-help span{ opacity:0; animation:hp 6s infinite; }
+  .a-help span:nth-child(2){ animation-delay:1.2s; } .a-help span:nth-child(3){ animation-delay:2.4s; }
+  @keyframes hp{ 0%{ opacity:0; transform:translateY(6px); } 10%,85%{ opacity:1; transform:none; } 100%{ opacity:0; } }
   @media (prefers-reduced-motion: reduce){
     *{ transition: none !important; animation: none !important; }
   }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
+<script>try{var _q=new URLSearchParams(location.search);if(!_q.get('admin'))document.body.classList.add('pt');}catch(e){}</script>
 
+
+<button class="menu-btn" id="menuBtn" aria-label="メニューを開く"><i></i><i></i><i></i></button>
+<div class="drawer-back" id="drawerBack"></div>
+<nav class="drawer" id="drawer" aria-label="メニュー">
+  <div class="drawer-head"><span>メニュー</span><button class="drawer-close" id="drawerClose" aria-label="閉じる">×</button></div>
+  <h3>設定</h3>
+  <label class="dopt" data-m="none"><input type="radio" name="dmode" value="none"><span>条件1　なし<small>何も表示しません</small></span></label>
+  <label class="dopt" data-m="mark"><input type="radio" name="dmode" value="mark"><span>条件2　警告<small>画面が赤くなり、警告が出ます</small></span></label>
+  <label class="dopt" data-m="mirror"><input type="radio" name="dmode" value="mirror"><span>条件3　顔<small>自分の顔が映ります</small></span></label>
+  <p class="dnote">いまの条件は、記録に残ります。</p>
+  <h3>説明</h3>
+  <button type="button" class="dcat" data-k="about"><span>このアプリについて</span><i>›</i></button>
+  <button type="button" class="dcat" data-k="usage"><span>使い方</span><i>›</i></button>
+  <button type="button" class="dcat" data-k="base"><span>基準づくり</span><i>›</i></button>
+  <button type="button" class="dcat" data-k="black"><span>画面が黒くなったとき</span><i>›</i></button>
+  <button type="button" class="dcat" data-k="priv"><span>記録とプライバシー</span><i>›</i></button>
+  <button type="button" class="dcat" data-k="chart"><span>記録の見方</span><i>›</i></button>
+  <button type="button" class="dcat" data-k="help"><span>うまく動かないとき</span><i>›</i></button>
+</nav>
+
+
+<div class="modal-back" id="infoBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <div class="anim" id="infoAnim"></div>
+    <h2 id="infoTitle"></h2>
+    <div id="infoBody"></div>
+    <div class="mbtns"><button class="btn" id="infoClose">閉じる</button></div>
+  </div>
+</div>
+<div class="modal-back" id="clearBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
+    <h2 id="clearTitle">記録を消しますか？</h2>
+    <p>この画面にある記録（グラフ・単語・発話）を、すべて消します。</p>
+    <p>すでに送信した記録は、消えません。消した記録は、元に戻せません。</p>
+    <div class="mbtns"><button class="btn sub" id="clearCancel">やめる</button><button class="btn danger" id="clearOk">消す</button></div>
+  </div>
+</div>
+<div class="modal-back" id="modalBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">開始する前に</h2>
+    <p>開始を押すと、ブラウザがマイクとカメラの許可を確認します。</p>
+    <p>ヘッドセットをつけ、画面は点けたままにしてください。</p>
+    <p>開始すると、最初に普段の話し声で基準を取ります（声の大きさ・ピッチ・話す速さ）。以降は、その基準との比較で判定します。</p>
+    <p id="modalData" style="display:none">記録は、この端末には自動では残りません。スコアの推移、聞き取った文章、NGワードの回数が、研究者の記録先に送られます。音声と映像、氏名は送られません。</p>
+    <div class="mbtns"><button class="btn sub" id="modalCancel">やめる</button><button class="btn" id="modalOk">開始する</button></div>
+  </div>
+</div>
 <div class="wrap">
   <h1>音声認識AIによるゲーム中の感情制御</h1>
   <p class="lede">最初に普段の話し声で基準を取ります。基準より大きい声・高いピッチ・早口とNGワードでスコアが増え、時間がたつと減ります。スコアは 0〜40 平常／40〜70 軽い怒り／70〜100 怒り／100以上 激怒 の四段階で表示し、100に達すると自分の顔を映します。3つの表示パターンを切り替えて、冷静になるまでの秒数を比べられます。</p>
@@ -420,7 +694,9 @@
         <div class="mobile-bar">
           <button class="btn" id="mStartBtn">マイクとカメラを開始</button>
           <button class="btn stop" id="mStopBtn" style="display:none;">停止</button>
+          <button type="button" class="infolink" id="infoLink" aria-label="説明を見る">?</button>
           <div class="status-line" id="mStatus" style="margin-top:8px;"></div>
+          <span class="ptnote">ヘッドセットをつけ、画面は点けたままにしてください。</span>
         </div>
         <div class="mobile-note"><b>スマホで使うときのコツ</b>
           <ul>
@@ -550,7 +826,7 @@
       <button class="btn ghost small" id="wordCsvBtn">単語CSV</button>
       <button class="btn ghost small" id="uttCsvBtn">発話ログCSV</button>
       <button class="btn ghost small" id="alertCsvBtn">表示ログCSV</button>
-      <button class="btn ghost small" id="recClearBtn">記録を消去</button>
+      <button class="btn ghost small" id="recClearBtn"><svg class="trash" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>記録を消す</button>
     </div>
     <div class="rec-cols">
       <div>
@@ -660,6 +936,27 @@ const gaugeCircle = document.getElementById('gaugeCircle');
 // ===== SCORING BEGIN =====
   // スコア方式：持ち点0から加点し、時間経過で減点する。
   const SCORE_CAP = 120;        // スコアの上限（ゲージの全周＝120点）
+  // 段階を炎のアイコンで表す（被験者向けの画面では、言葉を出さない）
+  // 段階が上がるごとに、雷のマークが横に1つずつ増える（線画）
+  const BOLT_D = 'M13.5 2.5 L6 13.5 H11.5 L10 21.5 L18 10.5 H12.5 Z';
+  const BOLT_N = { '平常': 0, '軽い怒り': 1, '怒り': 2, '激怒': 3 };
+  const BOLT_STEP = 9, BOLT_W = 13;
+  function boltsW(k){ return BOLT_STEP * (Math.max(1, BOLT_N[k]) - 1) + BOLT_W; }
+  function faceSvg(k, px){
+    const n = BOLT_N[k], W = boltsW(k);
+    let ps = n === 0 ? '<path d="M3 12 H11"/>' : ''; for(let b = 0; b < n; b++){ ps += '<path d="' + BOLT_D + '" transform="translate(' + (b * BOLT_STEP - 3.5) + ' 0)"/>'; }
+    return '<svg class="face" width="' + (px * W / 24) + '" height="' + px + '" viewBox="0 0 ' + W + ' 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-label="' + k + '" style="vertical-align:-4px">' + ps + '</svg>';
+  }
+  // 左端 x・縦の中心 cy・高さ h で、雷を横に並べて描く
+  function drawFace(ctx, k, x, cy, h, color){
+    const sc = h / 24;
+    ctx.save(); ctx.translate(x, cy - h / 2); ctx.scale(sc, sc);
+    ctx.strokeStyle = color; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if(BOLT_N[k] === 0){ ctx.beginPath(); ctx.moveTo(3, 12); ctx.lineTo(11, 12); ctx.stroke(); }
+    for(let b = 0; b < BOLT_N[k]; b++){ ctx.save(); ctx.translate(b * BOLT_STEP - 3.5, 0); ctx.stroke(new Path2D(BOLT_D)); ctx.restore(); }
+    ctx.restore();
+  }
+  function isPt(){ return document.body.classList.contains('pt'); }
   function stageOf(sc){ return sc >= TRIGGER_AT ? '激怒' : sc >= ANGRY_AT ? '怒り' : sc >= MILD_AT ? '軽い怒り' : '平常'; }
   const MILD_AT = 40;          // この点以上で「軽い怒り」（四段階の暫定値。調整用の試行で見直す）
   const ANGRY_AT = 70;        // この点以上で「怒り」。顔表示のあと、この点を下回ると冷静化とみなす
@@ -1326,7 +1623,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     if(voiceOff){
       statusLine.innerHTML = '<span class="ok">稼働中（声の解析なし）。聞き取った言葉を「リアルタイム文字起こし」に表示し、NGワードでスコアを加点します。</span>';
     } else if(camOk){
-      statusLine.innerHTML = '<span class="ok">稼働中です。まず普段の話し声で基準を取ります（計測欄の「基準づくり」を見てください）。</span>';
+      statusLine.innerHTML = '<span class="ok">稼働中です。まず普段の話し声で基準を取ります（画面の案内に沿って話してください）。</span>';
     }
 
     if(voiceOff){ maybeEnterBlackout(); }
@@ -1476,7 +1773,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     const dur = samples.length ? samples[samples.length - 1].t : 0;
     recCountEl.textContent = fmtT(dur);
     if(samples.length === 0){
-      recSummaryEl.textContent = '開始して基準づくりが終わると、1秒ごとにスコアを記録します。';
+      recSummaryEl.textContent = document.body.classList.contains('pt') ? '' : '開始して基準づくりが終わると、1秒ごとにスコアを記録します。';
     } else {
       let max = 0, sum = 0; const stc = { '平常': 0, '軽い怒り': 0, '怒り': 0, '激怒': 0 };
       samples.forEach(function(s){ max = Math.max(max, s.score); sum += s.score; stc[stageOf(s.score)]++; });
@@ -1485,10 +1782,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
         '<span>記録時間 <b>' + fmtT(dur) + '</b></span>' +
         '<span>最高スコア <b>' + Math.round(max) + '</b></span>' +
         '<span>平均 <b>' + (sum / samples.length).toFixed(0) + '</b></span>' +
-        '<span>平常 <b>' + sp('平常') + '</b></span>' +
-        '<span>軽い怒り <b>' + sp('軽い怒り') + '</b></span>' +
-        '<span>怒り <b>' + sp('怒り') + '</b></span>' +
-        '<span>激怒 <b>' + sp('激怒') + '</b></span>' +
+        ['平常','軽い怒り','怒り','激怒'].map(function(k){ return '<span>' + (isPt() ? faceSvg(k, 22) : k) + ' <b>' + sp(k) + '</b></span>'; }).join('') +
         '<span>表示 <b>' + alerts.length + '回</b></span>' +
         '<span>（NG ' + alerts.filter(function(a){ return a.kind === ALERT_KIND.ng; }).length + '／スコア ' + alerts.filter(function(a){ return a.kind === ALERT_KIND.score; }).length + '）</span>' +
         '<span>NG検知 <b>' + ngEvents.length + '回</b></span>' +
@@ -1498,7 +1792,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     const list = Object.keys(wordCounts).map(function(k){ return wordCounts[k]; })
       .sort(function(a, b){ return b.count - a.count; }).slice(0, 15);
     if(list.length === 0){
-      topWordsEl.innerHTML = '<span class="feed-empty">まだ発話の記録がありません</span>';
+      topWordsEl.innerHTML = '<span class="feed-empty">' + (isPt() ? 'No words yet' : 'まだ発話の記録がありません') + '</span>';
       wordNoteEl.textContent = '';
     } else {
       const top = list[0].count;
@@ -1511,7 +1805,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     }
 
     if(utterances.length === 0){
-      uttListEl.innerHTML = '<div class="log-empty">まだありません</div>';
+      uttListEl.innerHTML = '<div class="log-empty">' + (isPt() ? 'No utterances yet' : 'まだありません') + '</div>';
     } else {
       uttListEl.innerHTML = utterances.slice(-60).reverse().map(function(u){
         return '<div class="utt-row' + (u.score >= ANGRY_AT ? ' hot' : '') + '"><span class="t">' + fmtT(u.t) + '</span><span class="s">' + u.score +
@@ -1539,20 +1833,21 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     trendCanvas.width = Math.round(g.w * dpr);
     trendCanvas.height = Math.round(g.h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#ffffff';
+    const dk = document.body.classList.contains('pt');
+    ctx.fillStyle = dk ? '#0b0c0e' : '#ffffff';
     ctx.fillRect(0, 0, g.w, g.h);
-    const font = '11px system-ui, "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif';
+    const font = '11px ' + (dk ? '"BIZ UDPGothic", ' : '') + 'system-ui, "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif';
     ctx.font = font;
 
     // 四段階の背景帯（平常・軽い怒り・怒り・激怒）
-    [[0, MILD_AT, '#dcefe9'], [MILD_AT, ANGRY_AT, '#faedc4'], [ANGRY_AT, TRIGGER_AT, '#fadfc9'], [TRIGGER_AT, SCORE_CAP, '#f6d2d2']].forEach(function(z){
+    (dk ? [[0, MILD_AT, 'rgba(70,185,150,.08)'], [MILD_AT, ANGRY_AT, 'rgba(230,180,60,.07)'], [ANGRY_AT, TRIGGER_AT, 'rgba(232,125,70,.09)'], [TRIGGER_AT, SCORE_CAP, 'rgba(225,75,90,.12)']] : [[0, MILD_AT, '#dcefe9'], [MILD_AT, ANGRY_AT, '#faedc4'], [ANGRY_AT, TRIGGER_AT, '#fadfc9'], [TRIGGER_AT, SCORE_CAP, '#f6d2d2']]).forEach(function(z){
       ctx.fillStyle = z[2];
       const ya = g.y(z[1]), yb = g.y(z[0]);
       ctx.fillRect(CH.L, ya, g.w - CH.L - CH.R, yb - ya);
     });
     // 顔表示ラインを超えていた区間
     ctx.fillStyle = 'rgba(217,54,54,.14)';
-    bands.forEach(function(b){
+    if(!dk) bands.forEach(function(b){
       const lastT = samples.length ? samples[samples.length - 1].t : b.t0;
       const x0 = g.x(b.t0), x1 = g.x(b.t1 === null ? lastT : b.t1);
       ctx.fillRect(x0, CH.T, Math.max(2, x1 - x0), g.h - CH.T - CH.B);
@@ -1562,8 +1857,8 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     const steps = [10, 30, 60, 120, 300, 600, 1800, 3600];
     let step = steps[steps.length - 1];
     for(let i = 0; i < steps.length; i++){ if(g.xmax / steps[i] <= 8){ step = steps[i]; break; } }
-    ctx.fillStyle = '#5f6870'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.strokeStyle = '#e6e9ec'; ctx.lineWidth = 1;
+    ctx.fillStyle = dk ? '#8e939c' : '#5f6870'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.strokeStyle = dk ? 'rgba(255,255,255,.07)' : '#e6e9ec'; ctx.lineWidth = 1;
     for(let t = 0; t <= g.xmax + 0.01; t += step){
       const x = Math.round(g.x(t)) + 0.5;
       ctx.beginPath(); ctx.moveTo(x, CH.T); ctx.lineTo(x, g.h - CH.B); ctx.stroke();
@@ -1573,46 +1868,59 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     // しきい値の線（70・100）と軸
     function hline(v, color, label, dash){
       const y = Math.round(g.y(v)) + 0.5;
-      ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.setLineDash(dash || []);
-      ctx.beginPath(); ctx.moveTo(CH.L, y); ctx.lineTo(g.w - CH.R, y); ctx.stroke(); ctx.setLineDash([]);
-      if(label){ ctx.fillStyle = '#5f6870'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, g.w - CH.R + 6, y); }
+      ctx.globalAlpha = dk ? .5 : 1; ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.setLineDash(dash || []);
+      ctx.beginPath(); ctx.moveTo(CH.L, y); ctx.lineTo(g.w - CH.R, y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      if(label){ ctx.fillStyle = dk ? '#8e939c' : '#5f6870'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, g.w - CH.R + 6, y); }
     }
-    hline(MILD_AT, '#d99a00', MILD_AT + ' 軽い怒り', [4, 3]);
-    hline(ANGRY_AT, '#e0702a', ANGRY_AT + ' 怒り', [4, 3]);
-    hline(TRIGGER_AT, '#d93636', TRIGGER_AT + ' 激怒', [4, 3]);
-    hline(0, '#aeb6bd', null);
-    ctx.fillStyle = '#5f6870'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    hline(MILD_AT, dk ? '#c9aa5e' : '#d99a00', dk ? String(MILD_AT) : MILD_AT + ' 軽い怒り', [4, 3]);
+    hline(ANGRY_AT, dk ? '#c88a5c' : '#e0702a', dk ? String(ANGRY_AT) : ANGRY_AT + ' 怒り', [4, 3]);
+    hline(TRIGGER_AT, dk ? '#c4666a' : '#d93636', dk ? String(TRIGGER_AT) : TRIGGER_AT + ' 激怒', [4, 3]);
+    if(dk){ [[MILD_AT, '軽い怒り'], [ANGRY_AT, '怒り'], [TRIGGER_AT, '激怒']].forEach(function(z){ drawFace(ctx, z[1], g.w - CH.R + 32, g.y(z[0]), 20, '#aeb3bb'); }); }
+    hline(0, dk ? 'rgba(255,255,255,.25)' : '#aeb6bd', null);
+    ctx.fillStyle = dk ? '#8e939c' : '#5f6870'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     ctx.fillText('0', CH.L - 6, g.y(0));
     ctx.fillText(String(SCORE_CAP), CH.L - 6, g.y(SCORE_CAP));
 
     if(samples.length === 0){
-      ctx.fillStyle = '#5f6870'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('記録待ち', (CH.L + g.w - CH.R) / 2, g.h / 2);
+      ctx.fillStyle = dk ? '#8e939c' : '#5f6870'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(dk ? 'No data' : '記録待ち', (CH.L + g.w - CH.R) / 2, g.h / 2);
       return;
     }
 
     // スコアの折れ線
-    ctx.strokeStyle = '#2f5f9e'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.beginPath();
-    samples.forEach(function(s, i){ const x = g.x(s.t), y = g.y(s.score); if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
-    ctx.stroke();
+    // 折れ線の下に、うっすらとした面（透明感）
+    if(dk && samples.length > 1){
+      const gr = ctx.createLinearGradient(0, CH.T, 0, g.h - CH.B);
+      gr.addColorStop(0, 'rgba(159,184,200,.16)'); gr.addColorStop(1, 'rgba(159,184,200,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(g.x(samples[0].t), g.y(0));
+      samples.forEach(function(sp){ ctx.lineTo(g.x(sp.t), g.y(sp.score)); });
+      ctx.lineTo(g.x(samples[samples.length - 1].t), g.y(0)); ctx.closePath(); ctx.fill();
+    }
+    // 水色。画面に表示しているあいだ（表示のきっかけ〜70を下回るまで）は赤
+    ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    function shown(t){ return bands.some(function(b){ return t >= b.t0 && (b.t1 === null || t <= b.t1); }); }
+    for(let i = 1; i < samples.length; i++){
+      const a = samples[i - 1], c = samples[i], red = shown(c.t);
+      ctx.strokeStyle = red ? (dk ? '#ee6b62' : '#d93636') : (dk ? '#6fb8e0' : '#2f5f9e');
+      ctx.beginPath(); ctx.moveTo(g.x(a.t), g.y(a.score)); ctx.lineTo(g.x(c.t), g.y(c.score)); ctx.stroke();
+    }
 
     // NGワード検知の点（直近のサンプルのスコア位置に置く）
     ngEvents.forEach(function(ev){
       const s = nearestSample(ev.t);
       if(!s) return;
       const x = g.x(ev.t), y = g.y(s.score);
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#1f2328'; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = dk ? '#000000' : '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = dk ? '#ffffff' : '#1f2328'; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
     });
 
     // ホバー位置
     if(hoverIdx >= 0 && samples[hoverIdx]){
       const s = samples[hoverIdx], x = Math.round(g.x(s.t)) + 0.5;
-      ctx.strokeStyle = '#8a929a'; ctx.lineWidth = 1;
+      ctx.strokeStyle = dk ? 'rgba(255,255,255,.35)' : '#8a929a'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, CH.T); ctx.lineTo(x, g.h - CH.B); ctx.stroke();
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(g.x(s.t), g.y(s.score), 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#2f5f9e'; ctx.beginPath(); ctx.arc(g.x(s.t), g.y(s.score), 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = dk ? '#000000' : '#ffffff'; ctx.beginPath(); ctx.arc(g.x(s.t), g.y(s.score), 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = dk ? '#6fb8e0' : '#2f5f9e'; ctx.beginPath(); ctx.arc(g.x(s.t), g.y(s.score), 4, 0, Math.PI * 2); ctx.fill();
     }
   }
 
@@ -1640,7 +1948,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     const s = samples[bi];
     const near = ngEvents.filter(function(e){ return e.t > s.t - 3 && e.t <= s.t + 3; });
     chartTip.innerHTML =
-      '<b>' + fmtT(s.t) + '</b>（' + esc(s.clock) + '）<br>スコア <b>' + Math.round(s.score) + '</b>　' + esc(s.level) +
+      '<b>' + fmtT(s.t) + '</b>（' + esc(s.clock) + '）<br>スコア <b>' + Math.round(s.score) + '</b>　' + (isPt() ? faceSvg(s.level, 20) : esc(s.level)) +
       '<br>音量 ×' + s.vol.toFixed(1) + '　話す速さ ' + (s.rate === null ? '--' : '×' + s.rate.toFixed(1)) +
       near.map(function(e){ return '<br>NG: ' + esc(e.word) + '（' + esc(e.cat) + '）'; }).join('');
     chartTip.style.display = 'block';
@@ -1651,6 +1959,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   });
   trendCanvas.addEventListener('mouseleave', function(){ hoverIdx = -1; chartTip.style.display = 'none'; drawChart(); });
   window.addEventListener('resize', drawChart);
+  try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ drawChart(); }); }catch(e){}
 
   // ---- 保存 ----
   function csvEscape(cell){
@@ -1733,6 +2042,17 @@ const gaugeCircle = document.getElementById('gaugeCircle');
       return { action: 'https://docs.google.com/forms/d/e/' + m[1] + '/formResponse', eCode: eCode, eData: eData };
     }catch(e){ return null; }
   }
+  // フォームのリンクが入っているのに、読み取れないとき、理由を返す
+  function formWhy(){
+    const t = (formLink.value || '').trim();
+    if(!t) return '';
+    let u; try{ u = new URL(t); }catch(e){ return 'リンクの形が正しくありません（https:// から始まる、事前入力したURLを、全部貼ってください）。'; }
+    if(/forms\.gle$/.test(u.hostname)) return '短いリンク（forms.gle）は使えません。「︙」→「事前入力したURLを取得」で出る、長いURLを貼ってください。';
+    if(u.hostname !== 'docs.google.com' || !/^\/forms\/d\/e\/[^\/]+\//.test(u.pathname)) return 'Googleフォームの回答用リンク（docs.google.com/forms/d/e/…）ではありません。編集用のURLではなく、「事前入力したURLを取得」で出るURLを貼ってください。';
+    let a = false, b = false; u.searchParams.forEach(function(v){ if(v === 'AAA') a = true; if(v === 'BBB') b = true; });
+    if(!a || !b) return 'リンクに「AAA」「BBB」が入っていません。事前入力のとき、1つ目の質問に AAA、2つ目の質問に BBB と入力してから、リンクを取得してください。';
+    return '';
+  }
   const FORM_PIECE = 8000;   // 1回の送信に入れる文字数（長い記録は分けて送る）
   function formPieces(c){
     const text = JSON.stringify(c);
@@ -1761,7 +2081,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   function refreshUplinkNote(){
     const on = uplinkOn();
     document.getElementById('uplinkNote').style.display = on ? 'block' : 'none';
-    if(!on){ upStatus.textContent = '送信先が未設定です（記録はこの画面の中だけ）。'; }
+    if(!on){ upStatus.textContent = formWhy() || '送信先が未設定です（記録はこの画面の中だけ）。'; }
   }
   upUrl.addEventListener('input', refreshUplinkNote);
   formLink.addEventListener('input', refreshUplinkNote);
@@ -1773,9 +2093,8 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     Uplink.sessionId = 'S' + d.toISOString().slice(0, 19).replace(/[-:T]/g, '') + '-' + Math.random().toString(36).slice(2, 6);
     Uplink.startedAt = d.toISOString();
     Uplink.seq = 0; Uplink.idx = { s: 0, n: 0, u: 0 }; Uplink.logBase = logs.length;
-    if(Uplink.timer) clearInterval(Uplink.timer);
-    Uplink.timer = setInterval(uplinkTick, 30000);
-    uplinkTick();   // 開始の記録（条件など）を最初に送る
+    if(Uplink.timer){ clearInterval(Uplink.timer); Uplink.timer = null; }
+    // 途中では送らない。停止したときに、開始から停止までを1回でまとめて送る
   }
   function uplinkChunk(final){
     const I = Uplink.idx;
@@ -1840,6 +2159,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   document.getElementById('upTest').addEventListener('click', async function(){
     const fcfg = formCfg();
     const url = (upUrl.value || '').trim();
+    if(!fcfg && formWhy()){ setUpStatus(formWhy(), true); return; }
     if(fcfg){
       setUpStatus('テスト送信中…');
       const tc = { v: 1, key: '', sessionId: 'TEST-' + Date.now(), code: 'TEST', seq: 0, final: true, startedAt: new Date().toISOString(), mode: currentMode, genre: genreSelect.value, voiceOff: false,
@@ -2443,6 +2763,147 @@ const gaugeCircle = document.getElementById('gaugeCircle');
       return '<tr><td>' + (logs.length - i) + '</td><td>' + l.time + '</td><td>' + l.mode + '</td><td>' + l.genre + '</td><td class="dur">' + l.duration + '秒</td><td>' + esc(l.cause) + '</td></tr>';
     }).join('');
   }
+
+  // ---- 被験者用の表示：変えられない項目を隠す。条件は ?mode=none|mark|mirror で研究者が指定する ----
+  (function(){
+    if(!document.body.classList.contains('pt')) return;
+    const q = new URLSearchParams(location.search);
+    const _ps = document.querySelectorAll('.wrap > .panel'); if(_ps[1]) _ps[1].style.display = 'none';
+    ['uplinkBox','genreSelect','dictList','ngWords','sensitivity','decaySlider','ptsStrong'].forEach(function(id){
+      const el = document.getElementById(id), row = el && el.closest('.row');
+      if(row) row.style.display = 'none';
+    });
+    const m = q.get('mode');
+    if(m === 'none' || m === 'mark' || m === 'mirror'){
+      const r = document.querySelector('input[name="mode"][value="' + m + '"]');
+      if(r){ r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); r.closest('.mode-opt').click(); }
+      document.querySelector('.grid > .panel:first-child').style.display = 'none';
+    }
+  })();
+
+  // ---- 左上のメニュー（設定：条件変更／説明） ----
+  (function(){
+    if(!document.body.classList.contains('pt')) return;
+    const dr = document.getElementById('drawer'), bk = document.getElementById('drawerBack');
+    function sync(){
+      const cur = document.querySelector('input[name="mode"]:checked');
+      document.querySelectorAll('.dopt').forEach(function(o){
+        const on = cur && o.dataset.m === cur.value;
+        o.classList.toggle('on', on); o.querySelector('input').checked = on;
+      });
+    }
+    function openD(){ sync(); dr.classList.add('show'); bk.classList.add('show'); }
+    function closeD(){ dr.classList.remove('show'); bk.classList.remove('show'); }
+    document.getElementById('menuBtn').addEventListener('click', openD);
+    document.getElementById('drawerClose').addEventListener('click', closeD);
+    bk.addEventListener('click', closeD);
+    document.querySelectorAll('.dopt').forEach(function(o){
+      o.addEventListener('click', function(){
+        const t = document.querySelector('.mode-opt[data-mode="' + o.dataset.m + '"]');
+        if(t) t.click();
+        sync();
+      });
+    });
+  })();
+
+  // ---- 見出し（アバター・名前・状態）。名前は APP_TITLE を書き換える ----
+  (function(){
+    if(!document.body.classList.contains('pt')) return;
+    const APP_TITLE = 'ゲームの記録';   // ←アプリの名前（あとで決める）
+    const h1 = document.querySelector('h1');
+    h1.textContent = APP_TITLE;
+    const code = (document.getElementById('upCode').value || '').trim();
+    const hdr = document.createElement('div'); hdr.className = 'hdr';
+    hdr.innerHTML = '<div class="av"></div><div class="tt"></div>';
+    h1.parentNode.insertBefore(hdr, h1);
+    hdr.querySelector('.tt').appendChild(h1);
+    hdr.querySelector('.av').textContent = code ? code.slice(0, 4) : '◆';
+    const st = document.createElement('div'); st.className = 'st ready'; st.textContent = '準備OK';
+    hdr.querySelector('.tt').appendChild(st);
+    const stop = document.getElementById('mStopBtn'), cal = document.getElementById('calibBox');
+    setInterval(function(){
+      const running = stop.style.display === 'block';
+      let c = 'st ready', t = '準備OK';
+      if(running){ if(cal.classList.contains('active')){ c = 'st calib'; t = '基準づくり中'; } else { c = 'st run'; t = '計測中'; } }
+      if(st.className !== c){ st.className = c; st.textContent = t; }
+    }, 400);
+  })();
+
+  // ---- 開始前のポップ（開始を押すと説明を出し、「開始する」で実際に始める） ----
+  (function(){
+    if(!document.body.classList.contains('pt')) return;
+    const back = document.getElementById('modalBack'), ok = document.getElementById('modalOk'), cancel = document.getElementById('modalCancel');
+    const mStart = document.getElementById('mStartBtn'), real = document.getElementById('startBtn');
+    let infoOnly = false;
+    function show(info){
+      infoOnly = !!info;
+      document.getElementById('modalData').style.display = uplinkOn() ? 'block' : 'none';
+      ok.textContent = info ? '閉じる' : '開始する';
+      cancel.style.display = info ? 'none' : '';
+      back.classList.add('show');
+    }
+    function hide(){ back.classList.remove('show'); }
+    // 既存の開始ボタンの処理より先に止める
+    mStart.addEventListener('click', function(ev){ ev.stopImmediatePropagation(); show(false); }, true);
+    ok.addEventListener('click', function(){ hide(); if(!infoOnly) real.click(); });
+    cancel.addEventListener('click', hide);
+    back.addEventListener('click', function(ev){ if(ev.target === back) hide(); });
+    document.getElementById('infoLink').addEventListener('click', function(){ show(true); });
+    // 常時の説明文は出さない
+    const sl = document.getElementById('statusLine'); sl.innerHTML = ''; document.getElementById('mStatus').innerHTML = '';
+  })();
+
+  document.getElementById('chartPngBtn').textContent = 'グラフ画像';
+  // ---- 記録を消す：確認のポップを出す ----
+  (function(){
+    if(!document.body.classList.contains('pt')) return;
+    const btn = document.getElementById('recClearBtn'), back = document.getElementById('clearBack');
+    let ok = false;
+    btn.addEventListener('click', function(ev){ if(ok) return; ev.stopImmediatePropagation(); back.classList.add('show'); }, true);
+    document.getElementById('clearCancel').addEventListener('click', function(){ back.classList.remove('show'); });
+    back.addEventListener('click', function(ev){ if(ev.target === back) back.classList.remove('show'); });
+    document.getElementById('clearOk').addEventListener('click', function(){ back.classList.remove('show'); ok = true; btn.click(); ok = false; });
+  })();
+
+  // ---- メニューの説明：タップするとポップが出て、動く図で説明する ----
+  (function(){
+    if(!document.body.classList.contains('pt')) return;
+    const BOLT = 'M13.5 2.5 L6 13.5 H11.5 L10 21.5 L18 10.5 H12.5 Z';
+    const INFO = {
+      about: { t: 'このアプリについて',
+        a: '<div class="a-wave"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>',
+        p: ['ゲームをしているあいだの声を、この端末の中で調べて、記録します。', '見ているのは、声の大きさ・高さ・話すはやさと、話した言葉です。'] },
+      usage: { t: '使い方',
+        a: '<div class="a-steps"><span>① 開始</span><span>② 基準</span><span>③ ゲーム</span><span>④ 停止</span></div>',
+        p: ['「開始」を押して、マイクとカメラを許可します。', 'はじめに、ふだんの声で少ししゃべります。そのあとはいつも通りゲームをして、終わったら「停止」を押します。'] },
+      base: { t: '基準づくり',
+        a: '<div class="a-base"><div class="a-wave" style="justify-content:center"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="bar"><i></i></div><div class="t"><span>0:00</span><span>0:40</span></div></div>',
+        p: ['最初の40秒くらいは、ふだんのゲーム中の調子でしゃべり続けてください。これがあなたの基準になります。', 'スマホは、口から同じ距離に置いたままにします。'] },
+      black: { t: '画面が黒くなったとき',
+        a: '<div class="a-hold"><svg width="96" height="96" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="none" stroke="#2a2f35" stroke-width="3"/><circle class="ring" cx="24" cy="24" r="18" fill="none" stroke="#a89cf0" stroke-width="3" stroke-linecap="round" transform="rotate(-90 24 24)"/><text class="lab" x="24" y="28" text-anchor="middle" font-size="11" fill="#e6e8ec">2秒</text></svg></div>',
+        p: ['基準ができると、画面が真っ暗になります。壊れたわけではないので、そのままゲームを続けてください。', '戻したいときは、画面を2秒、長押しします。'] },
+      priv: { t: '記録とプライバシー',
+        a: '<div class="a-priv"><div><span class="tag">声・映像</span><span style="flex:1;color:#9298a2">この端末の中だけ</span></div><div><span class="tag out">文章・回数</span><span class="mv"></span><span style="color:#9298a2">研究者へ</span></div></div>',
+        p: ['声と映像は、この端末の中で調べるだけです。録音も保存もしません。', '言葉の聞き取りにはブラウザの機能を使うので、Chromeでは音声がGoogleに送られることがあります。', '研究者に送られるのは、スコアの推移、聞き取った文章、NGワードの回数です。音声と映像、名前は送りません。'] },
+      chart: { t: '記録の見方',
+        a: '<svg class="a-chart" width="250" height="104" viewBox="0 0 250 104"><path d="M10 80 C40 70 50 20 90 24 S130 78 150 70" fill="none" stroke="#9fb8c8" stroke-width="2.4" class="ln" stroke-linecap="round"/><path d="M96 38 C112 62 130 80 150 70" fill="none" stroke="#e0746c" stroke-width="2.4" class="rd" stroke-linecap="round"/><circle cx="60" cy="24" r="4" fill="#fff" class="bl"/><g class="bl" fill="none" stroke="#aeb3bb" stroke-width="1.4" stroke-linejoin="round" transform="translate(190 16) scale(1.4)"><path d="' + BOLT + '"/><path d="' + BOLT + '" transform="translate(8 0)"/></g></svg>',
+        p: ['線は、スコアの動きです。白い点は、NGワードを聞き取ったところです。', '線が赤いあいだは、画面に何か出していた時間です。右の雷が多いほど、強い状態です。', '「多かった単語」は、聞き取った言葉の回数です。'] },
+      help: { t: 'うまく動かないとき',
+        a: '<div class="a-help"><span>・マイクとカメラの許可</span><span>・ヘッドセットをつける</span><span>・画面は消さない</span></div>',
+        p: ['まず、マイクとカメラの許可を確かめてください。', 'スピーカーだとゲーム音を拾うので、ヘッドセットがおすすめです。', '画面を消したり、ほかのアプリに切り替えたりすると、止まります。'] }
+    };
+    const back = document.getElementById('infoBack');
+    function open(k){
+      const d = INFO[k]; if(!d) return;
+      document.getElementById('infoTitle').textContent = d.t;
+      document.getElementById('infoAnim').innerHTML = d.a;
+      document.getElementById('infoBody').innerHTML = d.p.map(function(x){ return '<p>' + x + '</p>'; }).join('');
+      back.classList.add('show');
+    }
+    document.querySelectorAll('.dcat').forEach(function(b){ b.addEventListener('click', function(){ open(b.dataset.k); }); });
+    document.getElementById('infoClose').addEventListener('click', function(){ back.classList.remove('show'); });
+    back.addEventListener('click', function(ev){ if(ev.target === back) back.classList.remove('show'); });
+  })();
 })();
 </script>
 </body>
