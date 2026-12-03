@@ -352,7 +352,10 @@
       <details class="row uplink-box" id="uplinkBox">
         <summary class="field-label" style="cursor:pointer;">▶ 記録の自動送信（研究者用・任意）</summary>
         <div class="dict-note">記録先（Googleスプレッドシート）に、プレイ中の記録を30秒ごとと停止時に送ります。研究者が作ったリンク（?send=…&amp;code=P01）で開けば、自動で入ります。音声・映像・氏名は送りません。</div>
-        <label class="field-label" for="upUrl">送信先URL</label>
+        <label class="field-label" for="formLink">送信先（Googleフォームの「事前入力したURL」）</label>
+        <input type="text" id="formLink" placeholder="https://docs.google.com/forms/d/e/…/viewform?usp=pp_url&amp;entry.…=AAA&amp;entry.…=BBB">
+        <div class="dict-note">フォームを使う方法です。入れると、下の「送信先URL」（スクリプト）より先に使います。</div>
+        <label class="field-label" for="upUrl">送信先URL（スクリプト用・フォームを使うときは空でよい）</label>
         <input type="text" id="upUrl" placeholder="https://script.google.com/macros/s/…/exec">
         <label class="field-label" for="upKey">合言葉（任意）</label>
         <input type="text" id="upKey" placeholder="受け取り側と同じ文字">
@@ -362,6 +365,7 @@
         <button class="btn" id="upTest" style="margin-top:6px;">接続テスト（試しに1件送る）</button>
         <button class="btn" id="upRetry" style="display:none; margin-top:6px;">未送信の記録を、もう一度送る</button>
       </details>
+      <div class="dict-note" id="upBadge" style="display:none;"></div>
 
       <div class="row">
         <span class="field-label">NGワード辞書（有効<span class="range-val" id="dictTotal">0</span>語）</span>
@@ -1706,18 +1710,63 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   try{   // 研究者が作ったリンク（?send=…&code=P01&key=…）で開くと、自動で入る
     const q = new URLSearchParams(location.search);
     if(q.get('send')){ upUrl.value = q.get('send'); }
+    if(q.get('form')){ document.getElementById('formLink').value = q.get('form'); }
     if(q.get('key')){ upKey.value = q.get('key'); }
     if(q.get('code')){ upCode.value = q.get('code'); }
+    // 参加者用のリンク（?form= か ?send= が付いている）では、設定の欄を隠す。研究者が見るときは &admin=1 を付ける
+    if((q.get('form') || q.get('send')) && !q.get('admin')){
+      document.getElementById('uplinkBox').style.display = 'none';
+      document.getElementById('upBadge').style.display = 'block';
+      document.getElementById('upBadge').textContent = '記録の送信：設定済み（この端末には記録は残りません）';
+    }
   }catch(e){}
-  function uplinkOn(){ return /^https:\/\//.test((upUrl.value || '').trim()); }
+  const formLink = document.getElementById('formLink');
+  // 事前入力URLから、送信先と、2つの回答欄（AAA＝コード、BBB＝データ）の番号を取り出す
+  function formCfg(){
+    try{
+      const u = new URL((formLink.value || '').trim());
+      const m = u.pathname.match(/^\/forms\/d\/e\/([^\/]+)\//);
+      if(u.hostname !== 'docs.google.com' || !m) return null;
+      let eCode = '', eData = '';
+      u.searchParams.forEach(function(v, k){ if(v === 'AAA') eCode = k; if(v === 'BBB') eData = k; });
+      if(!eCode || !eData) return null;
+      return { action: 'https://docs.google.com/forms/d/e/' + m[1] + '/formResponse', eCode: eCode, eData: eData };
+    }catch(e){ return null; }
+  }
+  const FORM_PIECE = 8000;   // 1回の送信に入れる文字数（長い記録は分けて送る）
+  function formPieces(c){
+    const text = JSON.stringify(c);
+    const out = [];
+    let i = 0;
+    while(i < text.length){
+      let j = Math.min(text.length, i + FORM_PIECE);
+      if(j < text.length){ const cc = text.charCodeAt(j - 1); if(cc >= 0xD800 && cc <= 0xDBFF) j--; }   // 絵文字の途中で切らない
+      out.push(text.slice(i, j)); i = j;
+    }
+    return out.length ? out : [''];
+  }
+  function formBody(cfg, c, k, n, piece){
+    const b = new URLSearchParams();
+    b.set(cfg.eCode, String(c.code || '未設定'));
+    b.set(cfg.eData, c.sessionId + '|' + c.seq + '|' + (k + 1) + '/' + n + '|' + piece);
+    return b;
+  }
+  async function formPost(cfg, c){
+    const pieces = formPieces(c);
+    for(let k = 0; k < pieces.length; k++){
+      await fetch(cfg.action, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: formBody(cfg, c, k, pieces.length, pieces[k]) });
+    }
+  }
+  function uplinkOn(){ return !!formCfg() || /^https:\/\//.test((upUrl.value || '').trim()); }
   function refreshUplinkNote(){
     const on = uplinkOn();
     document.getElementById('uplinkNote').style.display = on ? 'block' : 'none';
     if(!on){ upStatus.textContent = '送信先が未設定です（記録はこの画面の中だけ）。'; }
   }
   upUrl.addEventListener('input', refreshUplinkNote);
+  formLink.addEventListener('input', refreshUplinkNote);
   refreshUplinkNote();
-  function setUpStatus(msg, bad){ upStatus.textContent = msg; upStatus.style.color = bad ? '#b02a2a' : ''; upRetry.style.display = (Uplink.queue.length > 0 && !Uplink.sending) ? 'inline-block' : 'none'; }
+  function setUpStatus(msg, bad){ upStatus.textContent = msg; if(document.getElementById('upBadge').style.display === 'block'){ document.getElementById('upBadge').textContent = bad ? '記録の送信に失敗しました。研究者に知らせてください。' : '記録の送信：' + (msg.indexOf('送信済み') === 0 ? '送信済み' : '設定済み'); } upStatus.style.color = bad ? '#b02a2a' : ''; upRetry.style.display = (Uplink.queue.length > 0 && !Uplink.sending) ? 'inline-block' : 'none'; }
   function uplinkBegin(){
     if(!uplinkOn()) return;
     const d = new Date();
@@ -1768,9 +1817,13 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     while(Uplink.queue.length){
       const c = Uplink.queue[0];
       try{
-        const r = await fetch(upUrl.value.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(c) });
-        const j = await r.json();
-        if(!j || !j.ok) throw new Error((j && j.error) || '送信先が受け付けませんでした');
+        const fc = formCfg();
+        if(fc){ await formPost(fc, c); }
+        else{
+          const r = await fetch(upUrl.value.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(c) });
+          const j = await r.json();
+          if(!j || !j.ok) throw new Error((j && j.error) || '送信先が受け付けませんでした');
+        }
         Uplink.queue.shift(); Uplink.sent++;
       }catch(err){
         Uplink.failed++;
@@ -1785,7 +1838,20 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   upRetry.addEventListener('click', uplinkFlush);
   // 接続テスト：コード「TEST」で1件送り、結果をそのまま画面に出す
   document.getElementById('upTest').addEventListener('click', async function(){
+    const fcfg = formCfg();
     const url = (upUrl.value || '').trim();
+    if(fcfg){
+      setUpStatus('テスト送信中…');
+      const tc = { v: 1, key: '', sessionId: 'TEST-' + Date.now(), code: 'TEST', seq: 0, final: true, startedAt: new Date().toISOString(), mode: currentMode, genre: genreSelect.value, voiceOff: false,
+        samples: [[0, clockOf(), 0, 1, '', '平常']], ng: [], utt: [[0, clockOf(), '接続テスト', 0]], logs: [], words: [], bands: [], alerts: [] };
+      try{
+        await formPost(fcfg, tc);
+        setUpStatus('テストを送りました。フォームの「回答」を開いて、コード「TEST」の行が入ったか確認してください（このアプリからは、届いたかどうかは分かりません）。');
+      }catch(err){
+        setUpStatus('送れませんでした：' + (err && err.message ? err.message : err) + '。通信を確認してください。', true);
+      }
+      return;
+    }
     if(!/^https:\/\//.test(url)){ setUpStatus('送信先URLが入っていません。リンクの ?send= のあとに、ウェブアプリのURL（…/exec）を入れてください。', true); return; }
     setUpStatus('テスト送信中…');
     const c = { v: 1, key: (upKey.value || '').trim(), sessionId: 'TEST-' + Date.now(), code: 'TEST', seq: 0, final: true, startedAt: new Date().toISOString(), mode: currentMode, genre: genreSelect.value, voiceOff: false,
@@ -1838,7 +1904,15 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     if(!uplinkOn()) return;
     try{
       if(Uplink.sessionId){ Uplink.queue.push(uplinkChunk(true)); Uplink.sessionId = ''; }
-      Uplink.queue.forEach(function(c){ navigator.sendBeacon(upUrl.value.trim(), new Blob([JSON.stringify(c)], { type: 'text/plain;charset=utf-8' })); });
+      Uplink.queue.forEach(function(c){
+        const fc = formCfg();
+        if(fc){
+          const ps = formPieces(c);
+          ps.forEach(function(pc, k){ navigator.sendBeacon(fc.action, new Blob([formBody(fc, c, k, ps.length, pc).toString()], { type: 'application/x-www-form-urlencoded' })); });
+        } else {
+          navigator.sendBeacon(upUrl.value.trim(), new Blob([JSON.stringify(c)], { type: 'text/plain;charset=utf-8' }));
+        }
+      });
     }catch(e){}
   });
 
