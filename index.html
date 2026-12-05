@@ -395,6 +395,7 @@
   /* ---------- 彩度を落とした配色・枠線なし（上の指定を上書き） ---------- */
   body.pt{ background:#15171a; color:#d3d6db; }
   body.pt .hdr .st.ready{ display:none; }
+  body.pt.plan .hdr .st.ready{ display:inline-flex; }
   body.pt .hdr{ position:relative; }
   body.pt .hdr h1{ font-family:'Exo 2','BIZ UDPGothic',sans-serif; font-weight:800; letter-spacing:.12em; font-size:24px; }
   body.pt .hdr .st{ position:absolute; left:0; right:0; top:calc(50% + 14px); justify-content:center; margin:0; }
@@ -517,6 +518,8 @@
   .a-help span{ opacity:0; animation:hp 6s infinite; }
   .a-help span:nth-child(2){ animation-delay:1.2s; } .a-help span:nth-child(3){ animation-delay:2.4s; }
   @keyframes hp{ 0%{ opacity:0; transform:translateY(6px); } 10%,85%{ opacity:1; transform:none; } 100%{ opacity:0; } }
+  .toast{ position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:900; max-width:86vw; padding:12px 18px; border-radius:14px; background:#2a2f35; color:#fff; font-size:14px; box-shadow:0 6px 24px rgba(0,0,0,.4); transition:opacity .5s; }
+  .toast.off{ opacity:0; }
   @media (prefers-reduced-motion: reduce){
     *{ transition: none !important; animation: none !important; }
   }
@@ -557,6 +560,14 @@
     <div class="mbtns"><button class="btn" id="infoClose">閉じる</button></div>
   </div>
 </div>
+<div class="modal-back" id="finishBack">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2>すべて終わりました</h2>
+    <p>最後まで、ありがとうございました。</p>
+    <p>記録は、自動で送られています。このまま閉じて大丈夫です。</p>
+    <div class="mbtns"><button class="btn" id="finishClose">閉じる</button></div>
+  </div>
+</div>
 <div class="modal-back" id="clearBack">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
     <h2 id="clearTitle">記録を消しますか？</h2>
@@ -571,6 +582,7 @@
     <p>開始を押すと、ブラウザがマイクとカメラの許可を確認します。</p>
     <p>ヘッドセットをつけ、画面は点けたままにしてください。</p>
     <p>開始すると、最初に普段の話し声で基準を取ります（声の大きさ・ピッチ・話す速さ）。以降は、その基準との比較で判定します。</p>
+    <p id="modalPlan" style="display:none"></p>
     <p id="modalData" style="display:none">記録は、この端末には自動では残りません。スコアの推移、聞き取った文章、NGワードの回数が、研究者の記録先に送られます。音声と映像、氏名は送られません。</p>
     <div class="mbtns"><button class="btn sub" id="modalCancel">やめる</button><button class="btn" id="modalOk">開始する</button></div>
   </div>
@@ -1295,6 +1307,20 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   let triggerStartTime = null;
   let logs = [];
   let currentMode = 'mark';
+  // ---- 全条件を順番にやる計画（リンクの ?order=132&games=5）。アプリが試合数を数えて、条件を自動で切り替える ----
+  const PLAN_MODES = ['none', 'mark', 'mirror'];   // 1=なし 2=警告 3=顔
+  const PLAN = (function(){
+    const q = new URLSearchParams(location.search);
+    const ord = (q.get('order') || '').replace(/[^123]/g, '');
+    if(ord.length !== 3 || new Set(ord.split('')).size !== 3) return null;
+    const n = Math.min(30, Math.max(1, parseInt(q.get('games'), 10) || 5));
+    return { order: ord.split('').map(Number), per: n, total: 3 * n, startAt: Math.max(0, (parseInt(q.get('start'), 10) || 1) - 1) };
+  })();
+  let curGame = 0;   // いま計測中の試合番号（計画があるとき）
+  function planKey(){ const el = document.getElementById('upCode'); return 'reco_prog_' + (((el && el.value) || (new URLSearchParams(location.search).get('code')) || '').trim() || 'x'); }
+  function planDone(){ try{ const v = localStorage.getItem(planKey()); if(v !== null) return Math.max(0, parseInt(v, 10) || 0); }catch(e){} return PLAN ? PLAN.startAt : 0; }
+  function planSetDone(n){ try{ localStorage.setItem(planKey(), String(n)); }catch(e){} }
+  function planModeFor(done){ return (PLAN && done < PLAN.total) ? PLAN_MODES[PLAN.order[Math.floor(done / PLAN.per)] - 1] : null; }
 
   // ---- 基準（キャリブレーション）と声の状態 ----
   let calibrating = false;    // 開始直後は「普段の話し声」を取る時間（スコアには加点しない）
@@ -2097,13 +2123,24 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     Uplink.startedAt = d.toISOString();
     Uplink.seq = 0; Uplink.idx = { s: 0, n: 0, u: 0 }; Uplink.logBase = logs.length;
     if(Uplink.timer){ clearInterval(Uplink.timer); Uplink.timer = null; }
-    // 途中では送らない。停止したときに、開始から停止までを1回でまとめて送る
+    // 途中では送らない。停止したときに、開始から停止までを1回でまとめて送る。
+    // そのかわり、この端末に15秒ごとに控えを残し、閉じてしまっても次に開いたときに送れるようにする
+    Uplink.timer = setInterval(savePending, 15000);
+    savePending();
   }
-  function uplinkChunk(final){
+  const PENDING_KEY = 'reco_pending';
+  function savePending(c){
+    try{
+      if(!c){ if(!Uplink.sessionId) return; c = uplinkChunk(true, true); }
+      localStorage.setItem(PENDING_KEY, JSON.stringify(c));
+    }catch(e){}
+  }
+  function clearPending(){ try{ localStorage.removeItem(PENDING_KEY); }catch(e){} }
+  function uplinkChunk(final, peek){
     const I = Uplink.idx;
     const c = {
       v: 1, key: (upKey.value || '').trim(), sessionId: Uplink.sessionId, code: (upCode.value || '').trim() || '未設定',
-      seq: Uplink.seq, final: !!final, startedAt: Uplink.startedAt, mode: currentMode, genre: genreSelect.value, voiceOff: voiceOff,
+      seq: Uplink.seq, final: !!final, startedAt: Uplink.startedAt, mode: currentMode, gameNo: curGame || '', gameTotal: PLAN ? PLAN.total : '', order: PLAN ? PLAN.order.join('') : '', genre: genreSelect.value, voiceOff: voiceOff,
       baseRms: baseRms, pitchBaseline: pitchBaseline, baseRate: baseRate,
       samples: samples.slice(I.s).map(function(x){ return [Math.round(x.t * 10) / 10, x.clock, Math.round(x.score * 10) / 10, Math.round((x.vol || 0) * 100) / 100, x.rate == null ? '' : Math.round(x.rate * 100) / 100, x.level,
         x.f0 == null ? '' : Math.round(x.f0), x.f0sd == null ? '' : Math.round(x.f0sd * 100) / 100, x.vsd == null ? '' : Math.round(x.vsd * 100) / 100, x.f0max == null ? '' : Math.round(x.f0max)]; }),
@@ -2111,13 +2148,13 @@ const gaugeCircle = document.getElementById('gaugeCircle');
       utt: utterances.slice(I.u).map(function(x){ return [Math.round(x.t * 10) / 10, x.clock, x.text, x.score]; }),
       logs: logs.slice(0, Math.max(0, logs.length - Uplink.logBase)).map(function(l){ return [l.time, l.mode, l.genre, l.duration, l.cause]; }).reverse()
     };
-    I.s = samples.length; I.n = ngEvents.length; I.u = utterances.length;
+    if(!peek){ I.s = samples.length; I.n = ngEvents.length; I.u = utterances.length; }
     if(final){
       c.bands = bands.map(function(b){ return [Math.round(b.t0 * 10) / 10, b.t1 === null ? '' : Math.round(b.t1 * 10) / 10]; });
       c.alerts = alerts.map(function(a){ return [Math.round(a.t * 10) / 10, a.kind, a.score, currentMode, a.cause, a.shown ? 1 : 0]; });
       c.words = Object.keys(wordCounts).map(function(k){ const w = wordCounts[k]; return [w.word, w.count, w.ng ? 1 : 0]; });
     }
-    Uplink.seq++;
+    if(!peek) Uplink.seq++;
     return c;
   }
   function uplinkTick(){
@@ -2128,7 +2165,9 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   function uplinkEnd(){
     if(!uplinkOn() || !Uplink.sessionId) return;
     if(Uplink.timer){ clearInterval(Uplink.timer); Uplink.timer = null; }
-    Uplink.queue.push(uplinkChunk(true));
+    const fin = uplinkChunk(true);
+    Uplink.queue.push(fin);
+    savePending(fin);        // 送り終わるまで控えを残す
     Uplink.sessionId = '';   // これ以降は新しい開始まで送らない
     uplinkFlush();
   }
@@ -2155,6 +2194,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
       }
     }
     Uplink.sending = false;
+    if(!Uplink.sessionId) clearPending();   // 送り終わったので、控えは消す
     setUpStatus('送信済み（' + new Date().toLocaleTimeString('ja-JP') + '）。この端末には記録は残りません。');
   }
   upRetry.addEventListener('click', uplinkFlush);
@@ -2195,7 +2235,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     if(!samples.length && !utterances.length){ statusLine.innerHTML = '<span class="err">記録がまだありません。</span>'; return; }
     const code = (upCode.value || '').trim() || '未設定';
     const bundle = {
-      v: 1, kind: 'anger_bundle', code: code, savedAt: new Date().toISOString(), startedAt: Uplink.startedAt || '', mode: currentMode, genre: genreSelect.value, voiceOff: voiceOff,
+      v: 1, kind: 'anger_bundle', code: code, savedAt: new Date().toISOString(), startedAt: Uplink.startedAt || '', mode: currentMode, gameNo: curGame || '', order: PLAN ? PLAN.order.join('') : '', genre: genreSelect.value, voiceOff: voiceOff,
       baseRms: baseRms, pitchBaseline: pitchBaseline, baseRate: baseRate,
       samples: samples.map(function(x){ return [Math.round(x.t * 10) / 10, x.clock, Math.round(x.score * 10) / 10, Math.round((x.vol || 0) * 100) / 100, x.rate == null ? '' : Math.round(x.rate * 100) / 100, x.level,
         x.f0 == null ? '' : Math.round(x.f0), x.f0sd == null ? '' : Math.round(x.f0sd * 100) / 100, x.vsd == null ? '' : Math.round(x.vsd * 100) / 100, x.f0max == null ? '' : Math.round(x.f0max)]; }),
@@ -2226,7 +2266,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   window.addEventListener('pagehide', function(){
     if(!uplinkOn()) return;
     try{
-      if(Uplink.sessionId){ Uplink.queue.push(uplinkChunk(true)); Uplink.sessionId = ''; }
+      if(Uplink.sessionId){ const f = uplinkChunk(true); savePending(f); Uplink.queue.push(f); Uplink.sessionId = ''; }
       Uplink.queue.forEach(function(c){
         const fc = formCfg();
         if(fc){
@@ -2239,10 +2279,29 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     }catch(e){}
   });
 
+  // 計画があるとき：停止した試合を数える（短すぎるものは数えない）
+  function planAfterStop(){
+    if(!PLAN || !curGame) return;
+    const g = curGame; curGame = 0;
+    if(samples.length < 60){ planToast('短かったので、試合として数えていません。'); return; }
+    const done = g; planSetDone(done);
+    if(done >= PLAN.total){ planFinish(); return; }
+    const change = done % PLAN.per === 0;
+    planToast(g + '試合目を記録しました。つぎは ' + (done + 1) + ' / ' + PLAN.total + ' 試合目です。' + (change ? '（つぎから、表示のしかたが変わります）' : ''));
+  }
+  function planToast(msg){
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+    setTimeout(function(){ t.classList.add('off'); }, 6000); setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 6600);
+  }
+  function planFinish(){
+    const m = document.getElementById('mStartBtn'); if(m){ m.disabled = true; m.textContent = 'すべて終わりました'; }
+    const b = document.getElementById('finishBack'); if(b) b.classList.add('show');
+  }
   function stopSystem(){
     running = false;
     recTriggerEnd();
     uplinkEnd();
+    planAfterStop();
     if(rafId) cancelAnimationFrame(rafId);
     if(asrWatch){ clearInterval(asrWatch); asrWatch = null; }
     if(recognition){ try{ recognition.stop(); }catch(e){} }
@@ -2822,13 +2881,15 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     h1.parentNode.insertBefore(hdr, h1);
     hdr.querySelector('.tt').appendChild(h1);
     hdr.querySelector('.av').textContent = code ? code.slice(0, 4) : '◆';
+    if(PLAN) document.body.classList.add('plan');
     const st = document.createElement('div'); st.className = 'st ready'; st.textContent = '準備OK';
     hdr.querySelector('.tt').appendChild(st);
     const stop = document.getElementById('mStopBtn'), cal = document.getElementById('calibBox');
     setInterval(function(){
       const running = stop.style.display === 'block';
-      let c = 'st ready', t = '準備OK';
-      if(running){ if(cal.classList.contains('active')){ c = 'st calib'; t = '基準づくり中'; } else { c = 'st run'; t = '計測中'; } }
+      const gm = PLAN ? 'Game ' + Math.min(curGame || (planDone() + 1), PLAN.total) + ' / ' + PLAN.total : '';
+      let c = 'st ready', t = gm || '準備OK';
+      if(running){ if(cal.classList.contains('active')){ c = 'st calib'; t = (gm ? gm + '　' : '') + '基準づくり中'; } else { c = 'st run'; t = (gm ? gm + '　' : '') + '計測中'; } }
       if(st.className !== c){ st.className = c; st.textContent = t; }
     }, 400);
   })();
@@ -2842,6 +2903,12 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     function show(info){
       infoOnly = !!info;
       document.getElementById('modalData').style.display = uplinkOn() ? 'block' : 'none';
+      const mp = document.getElementById('modalPlan');
+      if(PLAN && !info){
+        const done = planDone();
+        mp.textContent = (done + 1) + ' / ' + PLAN.total + ' 試合目です。' + (done > 0 && done % PLAN.per === 0 ? 'ここから、表示のしかたが変わります。' : '');
+        mp.style.display = 'block';
+      } else { mp.style.display = 'none'; }
       ok.textContent = info ? '閉じる' : '開始する';
       cancel.style.display = info ? 'none' : '';
       back.classList.add('show');
@@ -2849,7 +2916,17 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     function hide(){ back.classList.remove('show'); }
     // 既存の開始ボタンの処理より先に止める
     mStart.addEventListener('click', function(ev){ ev.stopImmediatePropagation(); show(false); }, true);
-    ok.addEventListener('click', function(){ hide(); if(!infoOnly) real.click(); });
+    ok.addEventListener('click', function(){
+      hide();
+      if(infoOnly) return;
+      if(PLAN){
+        const done = planDone(), md = planModeFor(done);
+        if(md === null){ planFinish(); return; }
+        curGame = done + 1;
+        const o = document.querySelector('.mode-opt[data-mode="' + md + '"]'); if(o) o.click();
+      }
+      real.click();
+    });
     cancel.addEventListener('click', hide);
     back.addEventListener('click', function(ev){ if(ev.target === back) hide(); });
     document.getElementById('infoLink').addEventListener('click', function(){ show(true); });
@@ -2907,6 +2984,36 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     document.querySelectorAll('.dcat').forEach(function(b){ b.addEventListener('click', function(){ open(b.dataset.k); }); });
     document.getElementById('infoClose').addEventListener('click', function(){ back.classList.remove('show'); });
     back.addEventListener('click', function(ev){ if(ev.target === back) back.classList.remove('show'); });
+  })();
+
+  // ---- 途中保存からの復帰：閉じてしまった前回の記録が残っていれば、次に開いたときに送る ----
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) savePending(); });
+  (function(){
+    let raw = null; try{ raw = localStorage.getItem(PENDING_KEY); }catch(e){}
+    if(!raw || !uplinkOn()) return;
+    try{
+      const c = JSON.parse(raw);
+      if(!c || !c.sessionId) { clearPending(); return; }
+      c.recovered = 1;
+      Uplink.queue.push(c);
+      uplinkFlush();
+      const t = document.createElement('div'); t.className = 'toast';
+      t.textContent = '前回の途中までの記録を送りました。';
+      document.body.appendChild(t);
+      setTimeout(function(){ t.classList.add('off'); }, 5000);
+      setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 5600);
+    }catch(e){ clearPending(); }
+  })();
+
+  // ---- 全条件を順番にやる計画：条件の自動切り替えと、終了の扱い ----
+  (function(){
+    if(!PLAN || !document.body.classList.contains('pt')) return;
+    document.querySelectorAll('.dopt').forEach(function(o){ o.style.display = 'none'; });
+    const dn = document.querySelector('.dnote'); if(dn) dn.textContent = '表示のしかたは、試合の数にあわせて、自動で切り替わります。';
+    document.getElementById('finishClose').addEventListener('click', function(){ document.getElementById('finishBack').classList.remove('show'); });
+    const md = planModeFor(planDone());
+    if(md){ const o = document.querySelector('.mode-opt[data-mode="' + md + '"]'); if(o) o.click(); }
+    else { planFinish(); }
   })();
 })();
 </script>
