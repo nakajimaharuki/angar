@@ -469,6 +469,21 @@
   body.pt .modal .mbtns{ display:flex; gap:10px; margin-top:18px; }
   body.pt .modal .mbtns .btn{ flex:1; min-height:48px; font-size:16px; }
   body.pt .modal .mbtns .btn.sub{ background:rgba(255,255,255,.08); color:#fff; flex:.7; }
+  /* ---- 試合ごと・条件ごとの質問 ---- */
+  body.pt .qmodal{ width:min(430px,100%); max-height:92vh; padding:22px 18px 0; }
+  body.pt .qmodal h2{ font-size:16px; margin-bottom:8px; }
+  body.pt .qmodal .qlead{ font-size:13.5px; color:#9ba0a8; margin:0 0 18px; line-height:1.7; }
+  body.pt .q{ margin:0 0 22px; }
+  body.pt .qq{ font-size:14.5px; line-height:1.75; color:#e6e8ec; margin-bottom:10px; }
+  body.pt .qo{ display:flex; flex-wrap:wrap; gap:8px; }
+  body.pt .qo.col{ flex-direction:column; gap:6px; }
+  body.pt .qo button{ border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05); color:#d3d6db; font:inherit; font-size:14px; padding:8px 14px; border-radius:12px; min-height:42px; text-align:left; cursor:pointer; }
+  body.pt .qo button.on{ background:rgba(168,156,240,.22); border-color:#a89cf0; color:#fff; }
+  body.pt .q textarea{ width:100%; box-sizing:border-box; min-height:64px; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05); color:#e6e8ec; font:inherit; font-size:16px; line-height:1.6; resize:vertical; }
+  body.pt .qfoot{ position:sticky; bottom:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0 16px; margin-top:6px; background:#1d2024; border-top:1px solid rgba(255,255,255,.08); }
+  body.pt .qhint{ font-size:13px; color:#9ba0a8; }
+  body.pt .qfoot .btn{ width:auto; min-height:46px; padding:0 24px; font-size:16px; }
+  body.pt .qfoot .btn:disabled{ opacity:.4; cursor:default; }
 
   /* ---------- メニューの説明（タップでポップ・動く図つき） ---------- */
   body.pt .dcat{ display:flex; align-items:center; justify-content:space-between; width:100%; margin:0 0 6px; padding:14px 16px; border:0; border-radius:14px; background:#1d2024; color:#e6e8ec; font:inherit; font-size:15px; text-align:left; cursor:pointer; }
@@ -568,6 +583,14 @@
     <div class="mbtns"><button class="btn" id="finishClose">閉じる</button></div>
   </div>
 </div>
+<div class="modal-back" id="qBack">
+  <div class="modal qmodal" role="dialog" aria-modal="true" aria-labelledby="qTitle">
+    <h2 id="qTitle"></h2>
+    <p class="qlead" id="qLead"></p>
+    <div id="qBody"></div>
+    <div class="qfoot"><span class="qhint" id="qHint"></span><button class="btn" id="qSubmit" disabled>送信する</button></div>
+  </div>
+</div>
 <div class="modal-back" id="clearBack">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
     <h2 id="clearTitle">記録を消しますか？</h2>
@@ -583,6 +606,7 @@
     <p>ヘッドセットをつけ、画面は点けたままにしてください。</p>
     <p>開始すると、最初に普段の話し声で基準を取ります（声の大きさ・ピッチ・話す速さ）。以降は、その基準との比較で判定します。</p>
     <p id="modalPlan" style="display:none"></p>
+    <p id="modalNoRec">映像・音声は保存されません。声の数値と文字起こしだけを記録します。</p>
     <p id="modalData" style="display:none">記録は、この端末には自動では残りません。スコアの推移、聞き取った文章、NGワードの回数が、研究者の記録先に送られます。音声と映像、氏名は送られません。</p>
     <div class="mbtns"><button class="btn sub" id="modalCancel">やめる</button><button class="btn" id="modalOk">開始する</button></div>
   </div>
@@ -688,8 +712,8 @@
         <span class="field-label">NGワード1回あたりの加点</span>
         <div class="pts-row">
           <label>強 <input type="number" id="ptsStrong" value="70" min="0" max="200"></label>
-          <label>中 <input type="number" id="ptsMid" value="30" min="0" max="200"></label>
-          <label>弱 <input type="number" id="ptsWeak" value="10" min="0" max="200"></label>
+          <label>中 <input type="number" id="ptsMid" value="40" min="0" max="200"></label>
+          <label>弱 <input type="number" id="ptsWeak" value="15" min="0" max="200"></label>
         </div>
       </div>
 
@@ -1015,8 +1039,190 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   // 強・中・弱 = NGワード1回あたりの加点（左パネルの数値欄で変更可能）
   const LEVELS = {
     strong: { label: '強', add: 70 },
-    mid:    { label: '中', add: 30 },
-    weak:   { label: '弱', add: 10 }
+    mid:    { label: '中', add: 40 },
+    weak:   { label: '弱', add: 15 }
+  };
+  // アンケート（21人）の平均で決めた語ごとの強さ。カテゴリの強さより優先する（平均1.5以上＝強、0.9以上＝中、0.5以上＝弱）
+  const LEVEL_OVERRIDE = {
+    'ちゃんとやれ':'mid',
+    'もー':'mid',
+    '理解力なさすぎ':'mid',
+    'お前のせい':'strong',
+    '頭悪い':'strong',
+    '周り見ろ':'mid',
+    '無能':'strong',
+    '人間性終わってる':'strong',
+    'おまえ':'weak',
+    '邪魔':'mid',
+    '黙れ':'mid',
+    'なにしてんの':'mid',
+    'うざい':'mid',
+    '性格悪すぎ':'mid',
+    '雑魚':'mid',
+    '役立たず':'strong',
+    'ばか':'weak',
+    '頭使え':'mid',
+    '消えろ':'strong',
+    '初心者':'weak',
+    '足手まとい':'mid',
+    'なんで':'weak',
+    '仕事しろ':'mid',
+    '何のためにいるの':'strong',
+    '最悪':'mid',
+    'お前がいなければ勝てた':'strong',
+    'ごみ':'mid',
+    '頭おかしい':'mid',
+    '存在価値ない':'strong',
+    '人としてどうなの':'strong',
+    'せんすない':'mid',
+    'このちーむ終わってる':'strong',
+    'てめえ':'mid',
+    '死ね':'strong',
+    '引退しろ':'strong',
+    '常識ないの':'mid',
+    '下手':'mid',
+    '何回同じことやるんだよ':'strong',
+    'は':'weak',
+    '目ついてる':'mid',
+    '向いてない':'mid',
+    'きもい':'mid',
+    '話聞いてる':'mid',
+    '馬鹿':'weak'
+    ,
+    'ぶっ殺すぞ':'strong',
+    '通報するぞ':'strong',
+    'もうやめたら':'strong',
+    '使えない':'strong',
+    'もういい':'strong',
+    '恥ずかしくないの':'mid',
+    'いい加減にしろ':'mid',
+    '話にならない':'mid',
+    '人間失格':'strong',
+    '存在価値がない':'strong',
+    '生きてる価値ない':'strong',
+    'むのう':'strong',
+    '能無し':'strong',
+    'お前がいなきゃ勝てた':'strong',
+    'お前がいなかったら勝てた':'strong',
+    '人としてどうかと思う':'strong',
+    '人間としてどうなの':'strong',
+    '人としてありえない':'strong',
+    'きえろ':'strong',
+    '失せろ':'strong',
+    'どっか行け':'strong',
+    '何回やるんだよ':'strong',
+    '何度同じことを':'strong',
+    '同じことを繰り返すな':'strong',
+    '殺すぞ':'strong',
+    'ぶっ殺す':'strong',
+    'ぶち殺す':'strong',
+    'ころすぞ':'strong',
+    '殺してやる':'strong',
+    'しね':'strong',
+    '氏ね':'strong',
+    '死んでくれ':'strong',
+    'くたばれ':'strong',
+    '頭わるい':'strong',
+    'あたま悪い':'strong',
+    '頭悪すぎ':'strong',
+    '知能低い':'strong',
+    'やくたたず':'strong',
+    '役に立たない':'strong',
+    '使えねえ':'strong',
+    'やめちまえ':'strong',
+    '辞めろ':'strong',
+    'もうやめれば':'strong',
+    'お前が悪い':'strong',
+    'あんたのせい':'strong',
+    'つかえない':'strong',
+    '使えねーな':'strong',
+    'もう良い':'strong',
+    'もういいわ':'strong',
+    'もうええわ':'strong',
+    'もうどうでもいい':'strong',
+    'てめぇ':'mid',
+    'てめー':'mid',
+    '貴様':'mid',
+    '理解力ない':'mid',
+    '理解力ぜろ':'mid',
+    '日本語分かる':'mid',
+    'いい加減にして':'mid',
+    'いいかげんにしろ':'mid',
+    'いい加減にしてよ':'mid',
+    '足引っ張るな':'mid',
+    '足を引っ張ってる':'mid',
+    'お荷物':'mid',
+    '話にならん':'mid',
+    '話になんない':'mid',
+    '論外':'mid',
+    '常識ない':'mid',
+    '常識なさすぎ':'mid',
+    '非常識':'mid',
+    'まわり見ろ':'mid',
+    '周り見えてない':'mid',
+    '恥ずかしくないのか':'mid',
+    '恥を知れ':'mid',
+    '早くしろ':'mid',
+    '早く動け':'mid',
+    '話聞け':'mid',
+    'だまれ':'mid',
+    '黙ってろ':'mid',
+    '静かにしろ':'mid',
+    '目見えてる':'mid',
+    '目腐ってる':'mid',
+    'ちゃんとやってよ':'mid',
+    'ちゃんとしろ':'mid',
+    '性格悪い':'mid',
+    '性格わるい':'mid',
+    '性悪':'mid',
+    'くず':'mid',
+    '頭いかれてる':'mid',
+    'いかれてる':'mid',
+    '狂ってる':'mid',
+    'せんす無い':'mid',
+    'せんすねえ':'mid',
+    'へた':'mid',
+    'へたくそ':'mid',
+    'じゃま':'mid',
+    'きめえ':'mid',
+    'ざこ':'mid',
+    'うぜえ':'mid',
+    'うっざ':'mid',
+    'うざったい':'mid',
+    '何してんの':'mid',
+    '何やってんの':'mid',
+    '何してんだよ':'mid',
+    'さいあく':'mid',
+    'ばーか':'weak',
+    'うざ':'mid'
+    ,
+    '何で':'weak',
+    '黙っとけ':'mid',
+    'なんで勝てない':'mid',
+    '何で勝てない':'mid',
+    'なんで負ける':'mid',
+    '何で負ける':'mid'
+    ,
+    'ふざけんな':'mid',
+    'ふざけるな':'mid',
+    'ふざけんじゃねえ':'mid',
+    'むかつく':'mid',
+    'むかついた':'mid',
+    '腹立つ':'mid',
+    'いらつく':'mid',
+    'くそが':'mid',
+    '殴るぞ':'mid',
+    'ぶん殴る':'mid',
+    '時間の無駄':'mid',
+    '時間無駄':'mid',
+    'やる気あるの':'mid',
+    'やる気ないの':'mid',
+    'なんでお前':'mid',
+    '何でお前':'mid',
+    'なんでおまえ':'mid',
+    '何でおまえ':'mid',
+    'なんでそんな':'mid',
+    '何でそんな':'mid'
   };
   const PER_EVENT_CAP = 100; // 1回の発話でまとめて入る加点の上限（長い暴言で一気に跳ね上がるのを防ぐ）
 
@@ -1034,10 +1240,10 @@ const gaugeCircle = document.getElementById('gaugeCircle');
       '弱すぎ','それでよくしてるな','初心者？','もうやめろ'
     ]},
     { id:'quit', name:'降参・退出要求', level:'mid', enabled:true, words:[
-      '抜けろ','引退しろ','アンインストールしろ','ゲームするな','ランクくるな','回避','黙れ','うるさい','さようなら'
+      '抜けろ','引退しろ','アンインストールしろ','ゲームするな','ランクくるな','回避','黙れ','うるさい'
     ]},
     { id:'ally', name:'味方への罵倒', level:'mid', enabled:true, words:[
-      '味方がゴミ','このチーム終わってる','利敵すんな','利敵','勝てた','邪魔','なんでこんなのと組まされるんだ','マッチング終わってる'
+      '味方がゴミ','このチーム終わってる','利敵すんな','利敵','邪魔','なんでこんなのと組まされるんだ','マッチング終わってる'
     ]},
     { id:'defeat', name:'敗北後の罵倒', level:'mid', enabled:true, words:[
       '負けたのはお前のせい','戦犯乙','戦犯','酷すぎ','終わってる','なにこれ'
@@ -1059,6 +1265,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
       'そこから負ける？','リグルしろ','bot','noob','ウルトは','スキルは','ヒールしろ','ヒール少な','エリアとれ','前でろ','うしろすぎ',
       'ダメージだせ','ダメージすくな'
     ]},
+    { id:'related', name:'アンケートの語・関連語', level:'mid', enabled:true, words:['ふざけんな','ふざけるな','ふざけんじゃねえ','ムカつく','ムカついた','腹立つ','イラつく','クソが','殴るぞ','ぶん殴る','時間の無駄','時間無駄','やる気あるの？','やる気ないの？','なんでお前','何でお前','なんでおまえ','何でおまえ','なんでそんな','何でそんな','何で','黙っとけ','なんで勝てない','何で勝てない','なんで負ける','何で負ける','ぶっ殺すぞ','通報するぞ','もうやめたら？','使えない','もういい','恥ずかしくないの？','いい加減にしろ','話にならない','人間失格','存在価値がない','生きてる価値ない','むのう','能無し','お前がいなきゃ勝てた','お前がいなかったら勝てた','人としてどうかと思う','人間としてどうなの','人としてありえない','きえろ','失せろ','どっか行け','何回やるんだよ','何度同じことを','同じことを繰り返すな','殺すぞ','ぶっ殺す','ぶち殺す','ころすぞ','殺してやる','しね','氏ね','死んでくれ','くたばれ','頭わるい','あたま悪い','頭悪すぎ','知能低い','やくたたず','役に立たない','使えねえ','やめちまえ','辞めろ','もうやめれば','お前が悪い','あんたのせい','つかえない','使えねーな','もう良い','もういいわ','もうええわ','もうどうでもいい','てめぇ','てめー','貴様','理解力ない','理解力ゼロ','日本語分かる？','いい加減にして','いいかげんにしろ','いい加減にしてよ','足引っ張るな','足を引っ張ってる','お荷物','話にならん','話になんない','論外','常識ない','常識なさすぎ','非常識','まわり見ろ','周り見えてない','恥ずかしくないのか','恥を知れ','早くしろ','早く動け','話聞け','だまれ','黙ってろ','静かにしろ','目見えてる？','目腐ってる','ちゃんとやってよ','ちゃんとしろ','性格悪い','性格わるい','性悪','クズ','頭イカれてる','イカれてる','狂ってる','センス無い','センスねえ','へた','へたくそ','じゃま','きめえ','ざこ','うぜえ','うっざ','うざったい','何してんの','何やってんの','何してんだよ','さいあく','ばーか','うざ'] },
     { id:'basic', name:'基本フレーズ', level:'weak', enabled:true, words:[
       'は？','もー','なんで','なにそれ','きも','ろよ','てめえ','おまえ','ファック','すんな','やれ','しろよ','いれろよ','おそ','くんな','くるな','必死'
     ]}
@@ -1105,11 +1312,12 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   let flushedText = {};   // 途中結果のまま確定扱いにした分（その後に同じ結果が伸びたら、続きだけ記録する）
   let interimText = {};   // まだ確定していない途中結果（resultIndex → 文字列）。スマホは確定(isFinal)が来ないことがあるので、別に保持して拾う
   let interimTimer = null;
+  let rawResult = {};     // 認識結果ごとの全文（確定待ちの強い語を、確定扱いにした時に照合するため）
   let preUtt = [];        // 基準づくり中など、記録開始前に聞き取った発話
   let transLines = [];    // 画面表示用 { clock, text, ng }
   const liveTransEl = document.getElementById('liveTrans');
   const asrDiagEl = document.getElementById('asrDiag');
-  function resetHitCounter(){ countedHits = {}; finalDone = {}; interimText = {}; flushedText = {}; }
+  function resetHitCounter(){ countedHits = {}; finalDone = {}; interimText = {}; flushedText = {}; rawResult = {}; }
   function restOf(i, tr){ const f = flushedText[i]; return (f && tr.indexOf(f) === 0) ? tr.slice(f.length).trim() : tr; }
   function asrDiag(msg){ if(asrDiagEl) asrDiagEl.textContent = msg; }
   function renderTrans(){
@@ -1124,7 +1332,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   }
   function hasNg(text){
     const chunk = normWord(text);
-    return buildDict().some(function(d){ return d.short ? chunk === d.norm : chunk.indexOf(d.norm) !== -1; });
+    return buildDict().some(function(d){ return matchWord(chunk, d).found > 0; });
   }
   // 発話を1件確定する（画面表示＋記録）。基準づくり中でも書き起こしは残す
   function commitUtterance(text){
@@ -1138,6 +1346,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   function flushInterim(){
     if(interimTimer){ clearTimeout(interimTimer); interimTimer = null; }
     const keys = Object.keys(interimText).filter(function(k){ return interimText[k]; }).sort(function(a,b){ return a - b; });
+    keys.forEach(function(k){ if(rawResult[k]) scanResult(k, rawResult[k], true); });
     const texts = keys.map(function(k){ flushedText[k] = (flushedText[k] || '') + interimText[k]; return interimText[k]; });
     texts.forEach(function(t, i){
       const next = texts[i + 1];
@@ -1147,7 +1356,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     interimText = {};
     renderTrans();
   }
-  function resetTranscript(){ transLines = []; preUtt = []; interimText = {}; flushedText = {}; if(interimTimer){ clearTimeout(interimTimer); interimTimer = null; } renderTrans(); }
+  function resetTranscript(){ transLines = []; preUtt = []; interimText = {}; rawResult = {}; flushedText = {}; if(interimTimer){ clearTimeout(interimTimer); interimTimer = null; } renderTrans(); }
 
   function syncPoints(){
     Object.keys(ptsEls).forEach(function(k){
@@ -1168,6 +1377,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
       const n = kata2hira(stripped);
       if(seen[n]) return;
       seen[n] = true;
+      levelKey = LEVEL_OVERRIDE[n] || levelKey;
       out.push({
         raw: String(rawWord).trim(),
         norm: n,
@@ -1208,33 +1418,100 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     if(interimTimer) clearTimeout(interimTimer);
     interimTimer = setTimeout(flushInterim, 1800);
     if(calibrating || !sysReady) return;
-    const dict = buildDict();
-    let addSum = 0;
     for(let i = e.resultIndex; i < e.results.length; i++){
-      const chunk = normWord(e.results[i][0].transcript);
-      if(!chunk) continue;
-      const seen = countedHits[i] || (countedHits[i] = {});
-      for(let k = 0; k < dict.length; k++){
-        const d = dict[k];
-        const found = d.short ? (chunk === d.norm ? 1 : 0) : countOccurrences(chunk, d.norm);
-        const before = seen[d.norm] || 0;
-        if(found <= before) continue;   // 途中結果の再送などで、すでに数えた分は加点しない
-        const fresh = found - before;   // 新しく言った回数
-        seen[d.norm] = found;
-        registerHit(d, fresh);
-        addSum += d.add * fresh;
+      rawResult[i] = e.results[i][0].transcript;
+      scanResult(i, rawResult[i], e.results[i].isFinal);
+    }
+  }
+  // 「まじ」「めっちゃ」「ほんと」など、強調の言葉。NGワードの直前に付いていたら、少し加点する（強調の分）
+  const INTENSIFIERS = ['まじで','まじ','ほんとに','ほんと','本当に','本当','めっちゃ','めちゃくちゃ','めちゃ','すごく','すげー','すげえ','超','ちょー','ガチで','ガチ','かなり','死ぬほど','ほんま'];
+  const INTENS_BONUS = 10;
+  let lastQuiet = null;
+  const QUIET_WORDS = ['なんで', '何で'];   // 単体では、点は入るが表示のきっかけにはしない語
+  let INTENS_N = null;
+  function intensList(){
+    if(!INTENS_N) INTENS_N = INTENSIFIERS.map(normWord).sort(function(a, b){ return b.length - a.length; });
+    return INTENS_N;
+  }
+  // 短い語（2文字以下のひらがな）は、文の中の一部では反応しない。ただし、前に強調の言葉が付くだけ・後ろに語尾が付くだけなら、その語として扱う
+  function shortCore(chunk){
+    const ints = intensList();
+    let s = chunk, had = false, moved = true;
+    while(moved){
+      moved = false;
+      for(let i = 0; i < ints.length; i++){
+        if(s.indexOf(ints[i]) === 0 && s.length > ints[i].length){ s = s.slice(ints[i].length); had = true; moved = true; break; }
       }
     }
+    const stripped = s.replace(/(だろ|だよ|だわ|じゃん|かよ|だ|よ|わ|な|ね|か|っ|ー)+$/, '');   // 語尾を取った形（「しね」のように語の最後が語尾と同じ字の場合のため、取る前の形も使う）
+    return { core: s, core2: stripped, had: had };
+  }
+  // 発話の中に語が何回あるか（found）と、そのうち強調の言葉が直前に付いていた回数（boost）
+  function matchWord(chunk, d){
+    if(d.short){
+      const r = shortCore(chunk);
+      return (r.core === d.norm || r.core2 === d.norm) ? { found: 1, boost: r.had ? 1 : 0 } : { found: 0, boost: 0 };
+    }
+    // 「なんで」「何で」は、「何ですか」「なんでしょう」「なんでもない」のような、ふつうの言い方の一部では反応しない
+    if(d.norm === 'なんで' || d.norm === '何で') chunk = chunk.replace(/(なんで|何で)(?=す|しょ|も)/g, '◇');
+    const found = countOccurrences(chunk, d.norm);
+    if(!found) return { found: 0, boost: 0 };
+    let boost = 0;
+    intensList().forEach(function(w){ boost += countOccurrences(chunk, w + d.norm); });
+    return { found: found, boost: Math.min(found, boost) };
+  }
+  // 1つの認識結果からNGワードを探して加点する。強い語（70点）は、認識が確定してからだけ加点する（途中の聞き違いで加点しないため）
+  function scanResult(i, text, settled){
+    if(calibrating || !sysReady) return;
+    const dict = buildDict();
+    let addSum = 0;
+    const chunk = normWord(text);
+    if(!chunk) return;
+    const seen = countedHits[i] || (countedHits[i] = {});
+    // 「なんで」だけの発話の直後（約1.5秒以内）に、別の発話で言葉が続いたら、さかのぼって表示のきっかけにする（認識が「なんで」と続きを別々に返すことがあるため）
+    if(lastQuiet){
+      if(Date.now() - lastQuiet.t > 1500) lastQuiet = null;
+      else if(i !== lastQuiet.i && chunk.length >= 2){ ngCuePending = true; lastQuiet = null; }
+    }
+    // 先に、この発話に出てきた語をすべて集める
+    let hits = [], anyCue = false;
+    for(let k = 0; k < dict.length; k++){
+      const d = dict[k];
+      if(d.levelKey === 'strong' && !settled) continue;
+      const m = matchWord(chunk, d);
+      if(m.found > 0) hits.push({ d: d, m: m });
+    }
+    // 長い語の一部になっている短い語は、数えない（「ぶっ殺すぞ」と「殺すぞ」で二重に加点しないため）
+    hits = hits.filter(function(h){
+      return !hits.some(function(o){ return o !== h && o.d.norm.length > h.d.norm.length && o.d.norm.indexOf(h.d.norm) !== -1; });
+    });
+    hits.forEach(function(h){
+      const d = h.d, m = h.m;
+      const before = seen[d.norm] || 0, bBefore = seen[d.norm + '#i'] || 0;
+      const fresh = m.found > before ? m.found - before : 0;            // 新しく言った回数（途中結果の再送などで、すでに数えた分は加点しない）
+      const freshB = (m.found > 0 && m.boost > bBefore) ? m.boost - bBefore : 0;   // 新しく数える強調の分
+      if(!fresh && !freshB) return;
+      if(fresh) seen[d.norm] = m.found;
+      if(freshB) seen[d.norm + '#i'] = m.boost;
+      const bonus = freshB * INTENS_BONUS;
+      // 単体（その発話が「なんで」だけ）の「なんで」「何で」は、点だけ入れて、表示のきっかけにはしない（前後に言葉が続いたら、きっかけにする）
+      const quiet = QUIET_WORDS.indexOf(d.norm) !== -1 && chunk === d.norm;   // その発話が「なんで」だけのとき（前後に何か言っていれば、きっかけにする）
+      if(!quiet) anyCue = true;
+      else if(fresh) lastQuiet = { t: Date.now(), i: i };
+      if(fresh) registerHit(d, fresh, bonus, quiet);
+      addSum += d.add * fresh + bonus;
+    });
     if(addSum > 0){
       score = Math.min(SCORE_CAP, score + Math.min(addSum, PER_EVENT_CAP));
-      ngCuePending = true;
+      if(anyCue) ngCuePending = true;
     }
   }
 
-  function registerHit(d, n){
+  function registerHit(d, n, bonus, quiet){
+    bonus = bonus || 0;
     lastWordHit = { t: Date.now(), cat: d.catName, word: d.raw };
-    recNgEvent(d.raw + (n > 1 ? ' ×' + n : ''), d.catName, d.add * n);
-    wordFeed.unshift({ time: new Date().toLocaleTimeString('ja-JP'), cat: d.catName, word: d.raw + (n > 1 ? ' ×' + n : ''), level: d.levelKey, pts: d.add * n });
+    recNgEvent(d.raw + (n > 1 ? ' ×' + n : ''), d.catName + (quiet ? '（表示なし）' : ''), d.add * n + bonus);
+    wordFeed.unshift({ time: new Date().toLocaleTimeString('ja-JP'), cat: d.catName, word: d.raw + (n > 1 ? ' ×' + n : ''), level: d.levelKey, pts: d.add * n + bonus });
     if(wordFeed.length > 6) wordFeed.pop();
     renderFeed();
   }
@@ -2186,6 +2463,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
           if(!j || !j.ok) throw new Error((j && j.error) || '送信先が受け付けませんでした');
         }
         Uplink.queue.shift(); Uplink.sent++;
+        if(c.kind === 'ans') ansPendDrop(c);
       }catch(err){
         Uplink.failed++;
         Uplink.sending = false;
@@ -2279,15 +2557,111 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     }catch(e){}
   });
 
-  // 計画があるとき：停止した試合を数える（短すぎるものは数えない）
-  function planAfterStop(){
+  // 計画があるとき：停止した試合を数える（短すぎるものは数えない）。数えた試合は、そのあと質問に答えてもらう
+  function planAfterStop(sid){
     if(!PLAN || !curGame) return;
     const g = curGame; curGame = 0;
     if(samples.length < 60){ planToast('短かったので、試合として数えていません。'); return; }
     const done = g; planSetDone(done);
+    const st = { sid: sid || ('L' + Date.now()), game: g, mode: PLAN_MODES[PLAN.order[Math.floor((g - 1) / PLAN.per)] - 1], startedAt: Uplink.startedAt || '', blockEnd: (done % PLAN.per === 0), stage: 'game' };
+    qSave(st);
+    setTimeout(function(){ qOpen(st); }, 700);
+  }
+  function planAfterQ(st){
+    const done = st.game;
     if(done >= PLAN.total){ planFinish(); return; }
     const change = done % PLAN.per === 0;
-    planToast(g + '試合目を記録しました。つぎは ' + (done + 1) + ' / ' + PLAN.total + ' 試合目です。' + (change ? '（つぎから、表示のしかたが変わります）' : ''));
+    planToast(done + '試合目を記録しました。つぎは ' + (done + 1) + ' / ' + PLAN.total + ' 試合目です。' + (change ? '（つぎから、表示のしかたが変わります）' : ''));
+  }
+
+  // ---- 試合ごと・条件ごとの質問（答えは、記録とは別の小さな送信で、同じ試合IDにひもづけて送る） ----
+  const Q_AGREE = ['全くそう思わない', 'あまりそう思わない', 'どちらでもない', 'ややそう思う', 'とてもそう思う'];
+  const Q_GAME = [
+    { id: 'result', q: '今の試合の結果は、どうでしたか', opts: ['勝ち', '負け', '引き分け・途中でやめた・不明'] },
+    { id: 'perf', q: '今の試合での、自分のプレイの出来は、どうでしたか', scale: ['とても悪かった', '悪かった', 'ふつう', '良かった', 'とても良かった'] },
+    { id: 'party', q: '今の試合は、ソロでしたか、パーティーでしたか', opts: ['ソロ', 'パーティー'] },
+    { id: 'vc', q: '今の試合で、ボイスチャット（ゲーム内のボイスチャット、Discord、パーティーチャットなど）を使いましたか', opts: ['使わなかった', '使った'] },
+    { id: 'voice', q: '今の試合で、声を出してプレイしましたか', opts: ['ほとんど出さなかった', '少し出した', 'よく出した'] },
+    { id: 'fun', q: '今の試合は、どのくらい楽しかったですか', scale: ['全く楽しくなかった', 'あまり楽しくなかった', 'ふつう', 'やや楽しかった', 'とても楽しかった'] },
+    { id: 'focus', q: '今の試合では、どのくらい集中できましたか', scale: ['全く集中できなかった', 'あまり集中できなかった', 'ふつう', 'やや集中できた', 'とても集中できた'] },
+    { id: 'irr', q: 'この試合で、いちばんイライラした場面について、そのときのイライラの強さを教えてください', scale: ['全くなかった', 'ほんの少しあった', '少しあった', 'かなりあった', '非常に強かった'] },
+    { id: 'title', q: '今回のゲーム名が前回と違う場合だけ、ゲーム名を入力してください（任意）', type: 'text', optional: true },
+    { id: 'note', q: '気づいたことがあれば、自由に書いてください（任意）', type: 'text', optional: true }
+  ];
+  const Q_COND_FUN = { id: 'condFun', q: '「この条件でのプレイは、楽しかった」は、どのくらい当てはまりますか', scale: Q_AGREE };
+  const Q_COND = [
+    { id: 'aware', q: 'ゲーム中に、画面に表示が出たことに気づきましたか', opts: ['はい', 'いいえ', 'わからない'] },
+    { id: 'count', q: '表示は、何回くらい出たと思いますか', opts: ['0回', '1〜2回', '3〜5回', '6回以上', '覚えていない'], showIf: function(a){ return a.aware !== 'いいえ'; } },
+    { id: 'annoy', q: '「表示は、プレイの邪魔だった」は、どのくらい当てはまりますか', scale: Q_AGREE, showIf: function(a){ return a.aware !== 'いいえ'; } },
+    { id: 'calm', q: '「表示で、気持ちが落ち着いた」は、どのくらい当てはまりますか', scale: Q_AGREE, showIf: function(a){ return a.aware !== 'いいえ'; } },
+    { id: 'restrain', q: '「表示を見て、言葉を控えようと思った」は、どのくらい当てはまりますか', scale: Q_AGREE, showIf: function(a){ return a.aware !== 'いいえ'; } },
+    { id: 'embar', q: '「表示が出て、恥ずかしい・気まずいと感じた」は、どのくらい当てはまりますか', scale: Q_AGREE, showIf: function(a){ return a.aware !== 'いいえ'; } },
+    Q_COND_FUN
+  ];
+  function qKey(){ return 'reco_q_' + planKey().replace('reco_prog_', ''); }
+  function qSave(st){ try{ localStorage.setItem(qKey(), JSON.stringify(st)); }catch(e){} }
+  function qClear(){ try{ localStorage.removeItem(qKey()); }catch(e){} }
+  function qLoad(){ try{ const v = localStorage.getItem(qKey()); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+  const ANS_KEY = 'reco_ans_pending';   // 送り終わるまで、答えをこの端末に控える
+  function ansPendLoad(){ try{ const a = JSON.parse(localStorage.getItem(ANS_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function ansPendSave(a){ try{ localStorage.setItem(ANS_KEY, JSON.stringify(a)); }catch(e){} }
+  function ansPendDrop(c){ ansPendSave(ansPendLoad().filter(function(x){ return !(x.sessionId === c.sessionId && x.seq === c.seq); })); }
+  function qSend(st, kind, ans){
+    const c = { v: 1, kind: 'ans', ansKind: kind, key: (upKey.value || '').trim(), sessionId: st.sid, seq: kind === 'game' ? 900 : 901, final: false,
+      code: (upCode.value || '').trim() || '未設定', startedAt: st.startedAt, mode: st.mode, gameNo: st.game, gameTotal: PLAN.total, order: PLAN.order.join(''), at: new Date().toISOString(), ans: ans };
+    const a = ansPendLoad(); a.push(c); ansPendSave(a);
+    if(uplinkOn()){ Uplink.queue.push(c); uplinkFlush(); }
+  }
+  function qOpen(st){
+    const back = document.getElementById('qBack'), modal = back.querySelector('.qmodal'), body = document.getElementById('qBody');
+    const sub = document.getElementById('qSubmit'), hint = document.getElementById('qHint');
+    const isCond = st.stage === 'cond';
+    const def = !isCond ? Q_GAME : (st.mode === 'none' ? [Q_COND_FUN] : Q_COND);
+    document.getElementById('qTitle').textContent = isCond ? 'ここまでの試合について' : st.game + ' / ' + PLAN.total + ' 試合目について';
+    document.getElementById('qLead').textContent = !isCond ? 'いま終わった試合について、お聞きします。' : (st.mode === 'none' ? 'ここまでの試合について、お聞きします。' : 'ここまでの試合で、画面に出た表示について、お聞きします。');
+    body.innerHTML = '';
+    const ans = {}, boxes = [];
+    function upd(){
+      let miss = 0;
+      def.forEach(function(d, i){
+        const show = !d.showIf || d.showIf(ans);
+        boxes[i].style.display = show ? '' : 'none';
+        if(!show){ delete ans[d.id]; return; }
+        if(!d.optional && ans[d.id] === undefined) miss++;
+      });
+      sub.disabled = miss > 0;
+      hint.textContent = miss > 0 ? 'あと ' + miss + ' 問' : '';
+    }
+    def.forEach(function(d){
+      const box = document.createElement('div'); box.className = 'q';
+      const h = document.createElement('div'); h.className = 'qq'; h.textContent = d.q; box.appendChild(h);
+      if(d.type === 'text'){
+        const t = document.createElement('textarea'); t.maxLength = 300;
+        t.addEventListener('input', function(){ ans[d.id] = t.value.trim(); upd(); });
+        box.appendChild(t);
+      } else {
+        const wrap = document.createElement('div'); wrap.className = 'qo' + (d.scale ? ' col' : '');
+        (d.scale || d.opts).forEach(function(lab, i){
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = lab;
+          b.addEventListener('click', function(){
+            ans[d.id] = d.scale ? (i + 1) : lab;
+            Array.prototype.forEach.call(wrap.children, function(x){ x.classList.remove('on'); });
+            b.classList.add('on'); upd();
+          });
+          wrap.appendChild(b);
+        });
+        box.appendChild(wrap);
+      }
+      body.appendChild(box); boxes.push(box);
+    });
+    sub.onclick = function(){
+      if(sub.disabled) return;
+      sub.disabled = true;
+      qSend(st, isCond ? 'cond' : 'game', ans);
+      if(!isCond && st.blockEnd){ st.stage = 'cond'; qSave(st); qOpen(st); return; }
+      qClear(); back.classList.remove('show'); planAfterQ(st);
+    };
+    upd(); modal.scrollTop = 0; back.classList.add('show');
   }
   function planToast(msg){
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
@@ -2300,8 +2674,9 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   function stopSystem(){
     running = false;
     recTriggerEnd();
+    const qSid = Uplink.sessionId;    // 質問の答えを、この試合の記録にひもづけるため、送信を閉じる前に控える
     uplinkEnd();
-    planAfterStop();
+    planAfterStop(qSid);
     if(rafId) cancelAnimationFrame(rafId);
     if(asrWatch){ clearInterval(asrWatch); asrWatch = null; }
     if(recognition){ try{ recognition.stop(); }catch(e){} }
@@ -3014,6 +3389,10 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     const md = planModeFor(planDone());
     if(md){ const o = document.querySelector('.mode-opt[data-mode="' + md + '"]'); if(o) o.click(); }
     else { planFinish(); }
+    // 送り終わっていない答えと、答えている途中だった質問を、続きから
+    const left = ansPendLoad();
+    if(left.length && uplinkOn()){ left.forEach(function(c){ Uplink.queue.push(c); }); uplinkFlush(); }
+    const qs = qLoad(); if(qs && qs.game) qOpen(qs);
   })();
 })();
 </script>
