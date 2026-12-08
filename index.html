@@ -475,6 +475,13 @@
   body.pt .qmodal .qlead{ font-size:13.5px; color:#9ba0a8; margin:0 0 18px; line-height:1.7; }
   body.pt .q{ margin:0 0 22px; }
   body.pt .qq{ font-size:14.5px; line-height:1.75; color:#e6e8ec; margin-bottom:10px; }
+  body.pt .qgt{ font-size:12.5px; color:#9ba0a8; margin:12px 0 6px; }
+  body.pt .qq + .qgt{ margin-top:0; }
+  body.pt .qmore{ margin-top:10px; border:0; background:transparent; color:#a89cf0; font:inherit; font-size:13px; text-decoration:underline; padding:4px 0; cursor:pointer; }
+  body.pt .qrank{ margin-bottom:4px; }
+  body.pt .qrow{ display:flex; flex-wrap:wrap; align-items:center; gap:14px; color:#d3d6db; font-size:14.5px; }
+  body.pt .qrow input{ width:64px; box-sizing:border-box; padding:9px 8px; margin:0 4px; text-align:center; border-radius:10px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05); color:#e6e8ec; font:inherit; font-size:16px; }
+  body.pt .qrnote{ font-size:12px; color:#9ba0a8; margin-top:8px; line-height:1.6; }
   body.pt .qo{ display:flex; flex-wrap:wrap; gap:8px; }
   body.pt .qo.col{ flex-direction:column; gap:6px; }
   body.pt .qo button{ border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05); color:#d3d6db; font:inherit; font-size:14px; padding:8px 14px; border-radius:12px; min-height:42px; text-align:left; cursor:pointer; }
@@ -602,7 +609,7 @@
 <div class="modal-back" id="modalBack">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <h2 id="modalTitle">開始する前に</h2>
-    <p>開始を押すと、ブラウザがマイクとカメラの許可を確認します。</p>
+    <p id="modalPerm">開始を押すと、ブラウザがマイクとカメラの許可を確認します。</p>
     <p>ヘッドセットをつけ、画面は点けたままにしてください。</p>
     <p>開始すると、最初に普段の話し声で基準を取ります（声の大きさ・ピッチ・話す速さ）。以降は、その基準との比較で判定します。</p>
     <p id="modalPlan" style="display:none"></p>
@@ -1044,6 +1051,15 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   };
   // アンケート（21人）の平均で決めた語ごとの強さ。カテゴリの強さより優先する（平均1.5以上＝強、0.9以上＝中、0.5以上＝弱）
   const LEVEL_OVERRIDE = {
+    '気持ち悪い':'weak',
+    'きもちわるい':'weak',
+    'きつい':'weak',
+    'ひどい':'weak',
+    'ひどすぎ':'strong',
+    '無理なんだけど':'weak',
+    'むりなんだけど':'weak',
+    '遅すぎ':'weak',
+    'おそすぎ':'weak',
     'ちゃんとやれ':'mid',
     'もー':'mid',
     '理解力なさすぎ':'mid',
@@ -1265,7 +1281,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
       'そこから負ける？','リグルしろ','bot','noob','ウルトは','スキルは','ヒールしろ','ヒール少な','エリアとれ','前でろ','うしろすぎ',
       'ダメージだせ','ダメージすくな'
     ]},
-    { id:'related', name:'アンケートの語・関連語', level:'mid', enabled:true, words:['ふざけんな','ふざけるな','ふざけんじゃねえ','ムカつく','ムカついた','腹立つ','イラつく','クソが','殴るぞ','ぶん殴る','時間の無駄','時間無駄','やる気あるの？','やる気ないの？','なんでお前','何でお前','なんでおまえ','何でおまえ','なんでそんな','何でそんな','何で','黙っとけ','なんで勝てない','何で勝てない','なんで負ける','何で負ける','ぶっ殺すぞ','通報するぞ','もうやめたら？','使えない','もういい','恥ずかしくないの？','いい加減にしろ','話にならない','人間失格','存在価値がない','生きてる価値ない','むのう','能無し','お前がいなきゃ勝てた','お前がいなかったら勝てた','人としてどうかと思う','人間としてどうなの','人としてありえない','きえろ','失せろ','どっか行け','何回やるんだよ','何度同じことを','同じことを繰り返すな','殺すぞ','ぶっ殺す','ぶち殺す','ころすぞ','殺してやる','しね','氏ね','死んでくれ','くたばれ','頭わるい','あたま悪い','頭悪すぎ','知能低い','やくたたず','役に立たない','使えねえ','やめちまえ','辞めろ','もうやめれば','お前が悪い','あんたのせい','つかえない','使えねーな','もう良い','もういいわ','もうええわ','もうどうでもいい','てめぇ','てめー','貴様','理解力ない','理解力ゼロ','日本語分かる？','いい加減にして','いいかげんにしろ','いい加減にしてよ','足引っ張るな','足を引っ張ってる','お荷物','話にならん','話になんない','論外','常識ない','常識なさすぎ','非常識','まわり見ろ','周り見えてない','恥ずかしくないのか','恥を知れ','早くしろ','早く動け','話聞け','だまれ','黙ってろ','静かにしろ','目見えてる？','目腐ってる','ちゃんとやってよ','ちゃんとしろ','性格悪い','性格わるい','性悪','クズ','頭イカれてる','イカれてる','狂ってる','センス無い','センスねえ','へた','へたくそ','じゃま','きめえ','ざこ','うぜえ','うっざ','うざったい','何してんの','何やってんの','何してんだよ','さいあく','ばーか','うざ'] },
+    { id:'related', name:'アンケートの語・関連語', level:'mid', enabled:true, words:['ふざけんな','ふざけるな','ふざけんじゃねえ','ムカつく','ムカついた','腹立つ','イラつく','クソが','殴るぞ','ぶん殴る','時間の無駄','時間無駄','やる気あるの？','やる気ないの？','なんでお前','何でお前','なんでおまえ','何でおまえ','なんでそんな','何でそんな','何で','黙っとけ','なんで勝てない','何で勝てない','なんで負ける','何で負ける','ぶっ殺すぞ','通報するぞ','もうやめたら？','使えない','もういい','恥ずかしくないの？','いい加減にしろ','話にならない','人間失格','存在価値がない','生きてる価値ない','むのう','能無し','お前がいなきゃ勝てた','お前がいなかったら勝てた','人としてどうかと思う','人間としてどうなの','人としてありえない','きえろ','失せろ','どっか行け','何回やるんだよ','何度同じことを','同じことを繰り返すな','殺すぞ','ぶっ殺す','ぶち殺す','ころすぞ','殺してやる','しね','氏ね','死んでくれ','くたばれ','頭わるい','あたま悪い','頭悪すぎ','知能低い','やくたたず','役に立たない','使えねえ','やめちまえ','辞めろ','もうやめれば','お前が悪い','あんたのせい','つかえない','使えねーな','もう良い','もういいわ','もうええわ','もうどうでもいい','てめぇ','てめー','貴様','理解力ない','理解力ゼロ','日本語分かる？','いい加減にして','いいかげんにしろ','いい加減にしてよ','足引っ張るな','足を引っ張ってる','お荷物','話にならん','話になんない','論外','常識ない','常識なさすぎ','非常識','まわり見ろ','周り見えてない','恥ずかしくないのか','恥を知れ','早くしろ','早く動け','話聞け','だまれ','黙ってろ','静かにしろ','目見えてる？','目腐ってる','ちゃんとやってよ','ちゃんとしろ','性格悪い','性格わるい','性悪','クズ','頭イカれてる','イカれてる','狂ってる','センス無い','センスねえ','へた','へたくそ','じゃま','きめえ','ざこ','うぜえ','うっざ','うざったい','何してんの','何やってんの','何してんだよ','さいあく','ばーか','うざ','気持ち悪い','きもちわるい','きつい','ひどい','ひどすぎ','無理なんだけど','むりなんだけど','遅すぎ','おそすぎ'] },
     { id:'basic', name:'基本フレーズ', level:'weak', enabled:true, words:[
       'は？','もー','なんで','なにそれ','きも','ろよ','てめえ','おまえ','ファック','すんな','やれ','しろよ','いれろよ','おそ','くんな','くるな','必死'
     ]}
@@ -1694,6 +1710,17 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     decayVal.textContent = parseFloat(decaySlider.value).toFixed(1) + '点/秒';
   });
 
+  // 参加者の画面では、許可を求めるのは、「顔」の条件のときだけカメラ。ほかの条件では、マイクだけ
+  function updatePermText(){
+    const dev = (isPt() && currentMode !== 'mirror') ? 'マイク' : 'マイクとカメラ';
+    const mp = document.getElementById('modalPerm'); if(mp) mp.textContent = '開始を押すと、ブラウザが' + dev + 'の許可を確認します。';
+    startBtn.textContent = dev + 'を開始';
+    const ms = document.getElementById('mStartBtn'); if(ms) ms.textContent = dev + 'を開始';
+    if(!running) statusLine.textContent = '開始を押すと、ブラウザが' + dev + 'の許可を確認します。';
+  }
+  document.querySelectorAll('.mode-opt').forEach(function(opt){ opt.addEventListener('click', updatePermText); });
+  updatePermText();
+
   // ---- start / stop ----
   startBtn.addEventListener('click', startSystem);
   stopBtn.addEventListener('click', stopSystem);
@@ -1842,7 +1869,8 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     let camOk = true;
     voiceOff = !document.getElementById('voiceOn').checked;
     document.getElementById('voiceOn').disabled = true;
-    const wantCam = document.getElementById('camOn').checked;
+    // 参加者の画面では、カメラは「顔」の条件のときだけ使う（なし・警告ではマイクだけ）。研究者の画面では、スイッチに従う
+    const wantCam = isPt() ? (currentMode === 'mirror') : document.getElementById('camOn').checked;
     // 音声認識は、ボタンを押した直後（ユーザー操作の中）に開始する。iPhoneなどは、許可ダイアログを待ったあとだと開始を拒否することがあるため
     sysReady = false;
     running = true;
@@ -1866,6 +1894,12 @@ const gaugeCircle = document.getElementById('gaugeCircle');
         stream = await navigator.mediaDevices.getUserMedia(c);
       }catch(err){
         camOk = false;
+        if(c.video && isPt() && currentMode === 'mirror'){
+          // 「顔」の条件は、顔が映らないと成り立たないので、音声のみでは続けない
+          statusLine.innerHTML = '<span class="err">この条件では、自分の顔を映すためにカメラが必要です。ブラウザのカメラの許可を確認して、もう一度はじめてください。（' + explainError(err) + '）</span>';
+          abortStart();
+          return;
+        }
         if(c.audio && c.video){
           // カメラが使えないときは、音声のみで再挑戦
           try{
@@ -2577,21 +2611,20 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   // ---- 試合ごと・条件ごとの質問（答えは、記録とは別の小さな送信で、同じ試合IDにひもづけて送る） ----
   const Q_AGREE = ['全くそう思わない', 'あまりそう思わない', 'どちらでもない', 'ややそう思う', 'とてもそう思う'];
   const Q_GAME = [
-    { id: 'result', q: '今の試合の結果は、どうでしたか', opts: ['勝ち', '負け', '引き分け・途中でやめた・不明'] },
-    { id: 'perf', q: '今の試合での、自分のプレイの出来は、どうでしたか', scale: ['とても悪かった', '悪かった', 'ふつう', '良かった', 'とても良かった'] },
-    { id: 'party', q: '今の試合は、ソロでしたか、パーティーでしたか', opts: ['ソロ', 'パーティー'] },
-    { id: 'vc', q: '今の試合で、ボイスチャット（ゲーム内のボイスチャット、Discord、パーティーチャットなど）を使いましたか', opts: ['使わなかった', '使った'] },
+    { id: 'result', q: '今の試合の結果は、どうでしたか（遊んだゲームに合うほうから、1つ選んでください）', groups: [
+      { key: 'wl', t: '勝ち負けで決まるゲーム', opts: ['勝ち', '負け', '引き分け'] },
+      { key: 'rank', t: '順位で決まるゲーム（バトロワなど）', rank: true },
+      { key: 'other', t: 'どちらでもない', opts: ['途中でやめた・不明'] }
+    ] },
+    { id: 'form', q: '今の試合は、どの形でしたか（ボイスチャットは、ゲーム内のボイスチャット、Discord、パーティーチャットなどを含みます）', opts: ['ソロ・ボイスチャットなし', 'ソロ・ボイスチャットあり', 'パーティー・ボイスチャットなし', 'パーティー・ボイスチャットあり'] },
     { id: 'voice', q: '今の試合で、声を出してプレイしましたか', opts: ['ほとんど出さなかった', '少し出した', 'よく出した'] },
     { id: 'fun', q: '今の試合は、どのくらい楽しかったですか', scale: ['全く楽しくなかった', 'あまり楽しくなかった', 'ふつう', 'やや楽しかった', 'とても楽しかった'] },
-    { id: 'focus', q: '今の試合では、どのくらい集中できましたか', scale: ['全く集中できなかった', 'あまり集中できなかった', 'ふつう', 'やや集中できた', 'とても集中できた'] },
-    { id: 'irr', q: 'この試合で、いちばんイライラした場面について、そのときのイライラの強さを教えてください', scale: ['全くなかった', 'ほんの少しあった', '少しあった', 'かなりあった', '非常に強かった'] },
-    { id: 'title', q: '今回のゲーム名が前回と違う場合だけ、ゲーム名を入力してください（任意）', type: 'text', optional: true },
-    { id: 'note', q: '気づいたことがあれば、自由に書いてください（任意）', type: 'text', optional: true }
+    { id: 'irr', q: 'この試合で、いちばんイライラした場面について、そのときのイライラの強さを教えてください', scale: ['全くなかった', 'ほんの少しあった', '少しあった', 'かなりあった', '非常に強かった'] }
   ];
   const Q_COND_FUN = { id: 'condFun', q: '「この条件でのプレイは、楽しかった」は、どのくらい当てはまりますか', scale: Q_AGREE };
   const Q_COND = [
     { id: 'aware', q: 'ゲーム中に、画面に表示が出たことに気づきましたか', opts: ['はい', 'いいえ', 'わからない'] },
-    { id: 'count', q: '表示は、何回くらい出たと思いますか', opts: ['0回', '1〜2回', '3〜5回', '6回以上', '覚えていない'], showIf: function(a){ return a.aware !== 'いいえ'; } },
+    { id: 'count', q: '表示は、1試合あたり、何回くらい出たと思いますか', opts: ['0回', '1〜2回', '3〜5回', '6回以上', '覚えていない'], showIf: function(a){ return a.aware !== 'いいえ'; } },
     { id: 'annoy', q: '「表示は、プレイの邪魔だった」は、どのくらい当てはまりますか', scale: Q_AGREE, showIf: function(a){ return a.aware !== 'いいえ'; } },
     { id: 'calm', q: '「表示で、気持ちが落ち着いた」は、どのくらい当てはまりますか', scale: Q_AGREE, showIf: function(a){ return a.aware !== 'いいえ'; } },
     { id: 'restrain', q: '「表示を見て、言葉を控えようと思った」は、どのくらい当てはまりますか', scale: Q_AGREE, showIf: function(a){ return a.aware !== 'いいえ'; } },
@@ -2601,6 +2634,13 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   function qKey(){ return 'reco_q_' + planKey().replace('reco_prog_', ''); }
   function qSave(st){ try{ localStorage.setItem(qKey(), JSON.stringify(st)); }catch(e){} }
   function qClear(){ try{ localStorage.removeItem(qKey()); }catch(e){} }
+  // 結果のタイプ（勝ち負け／順位）は、1回目の答えで覚えて、2回目からは、そのタイプだけを見せる
+  function rtKey(){ return 'reco_rt_' + planKey().replace('reco_prog_', ''); }
+  function rtGet(){ try{ return localStorage.getItem(rtKey()) || ''; }catch(e){ return ''; } }
+  function rtSet(v){ try{ localStorage.setItem(rtKey(), v); }catch(e){} }
+  function rtOf(lab){ return lab === '勝ち' || lab === '負け' || lab === '引き分け' ? 'wl' : (String(lab).indexOf('順位') === 0 ? 'rank' : ''); }
+  function rnGet(){ try{ return localStorage.getItem(rtKey() + '_n') || ''; }catch(e){ return ''; } }
+  function rnSet(v){ try{ localStorage.setItem(rtKey() + '_n', String(v)); }catch(e){} }
   function qLoad(){ try{ const v = localStorage.getItem(qKey()); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
   const ANS_KEY = 'reco_ans_pending';   // 送り終わるまで、答えをこの端末に控える
   function ansPendLoad(){ try{ const a = JSON.parse(localStorage.getItem(ANS_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
@@ -2640,23 +2680,57 @@ const gaugeCircle = document.getElementById('gaugeCircle');
         t.addEventListener('input', function(){ ans[d.id] = t.value.trim(); upd(); });
         box.appendChild(t);
       } else {
-        const wrap = document.createElement('div'); wrap.className = 'qo' + (d.scale ? ' col' : '');
-        (d.scale || d.opts).forEach(function(lab, i){
-          const b = document.createElement('button'); b.type = 'button'; b.textContent = lab;
-          b.addEventListener('click', function(){
-            ans[d.id] = d.scale ? (i + 1) : lab;
-            Array.prototype.forEach.call(wrap.children, function(x){ x.classList.remove('on'); });
-            b.classList.add('on'); upd();
+        const groups = d.groups || [{ opts: d.scale || d.opts, scale: !!d.scale }];
+        const known = d.groups ? rtGet() : '', hidden = []; let rankEls = null;
+        groups.forEach(function(g){
+          const hide = !!known && g.key && g.key !== 'other' && g.key !== known;
+          if(g.t){ const gt = document.createElement('div'); gt.className = 'qgt'; gt.textContent = g.t; if(hide){ gt.style.display = 'none'; hidden.push(gt); } box.appendChild(gt); }
+          if(g.rank){
+            const rb = document.createElement('div'); rb.className = 'qrank'; if(hide){ rb.style.display = 'none'; hidden.push(rb); }
+            rb.innerHTML = '<div class="qrow"><label>順位 <input type="text" inputmode="numeric" maxlength="3" autocomplete="off" class="qr1"> 位</label><label>全体で <input type="text" inputmode="numeric" maxlength="3" autocomplete="off" class="qr2"> 位まで</label></div><div class="qrnote">「全体」は、順位がつくチーム数、または人数です。2回目からは、前回の数が最初から入ります。</div>';
+            const r1 = rb.querySelector('.qr1'), r2 = rb.querySelector('.qr2'); r2.value = rnGet();
+            function onRank(){
+              Array.prototype.forEach.call(box.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+              const a = parseInt(r1.value, 10), n = parseInt(r2.value, 10);
+              if(/^\d+$/.test(r1.value.trim()) && /^\d+$/.test(r2.value.trim()) && a >= 1 && n >= a && n <= 500){ ans[d.id] = '順位 ' + a + '/' + n; ans.rank = a; ans.rankTotal = n; }
+              else if(String(ans[d.id] || '').indexOf('順位') === 0){ delete ans[d.id]; delete ans.rank; delete ans.rankTotal; }
+              upd();
+            }
+            r1.addEventListener('input', onRank); r2.addEventListener('input', onRank);
+            rankEls = { r1: r1 };
+            box.appendChild(rb);
+            return;
+          }
+          const wrap = document.createElement('div'); wrap.className = 'qo' + (d.scale ? ' col' : ''); if(hide){ wrap.style.display = 'none'; hidden.push(wrap); }
+          g.opts.forEach(function(lab, i){
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = lab;
+            b.addEventListener('click', function(){
+              ans[d.id] = d.scale ? (i + 1) : lab;
+              if(rankEls){ rankEls.r1.value = ''; delete ans.rank; delete ans.rankTotal; }
+              Array.prototype.forEach.call(box.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+              b.classList.add('on'); upd();
+            });
+            wrap.appendChild(b);
           });
-          wrap.appendChild(b);
+          box.appendChild(wrap);
         });
-        box.appendChild(wrap);
+        if(hidden.length){
+          const more = document.createElement('button'); more.type = 'button'; more.className = 'qmore'; more.textContent = '別のタイプのゲームの結果で答える';
+          more.addEventListener('click', function(){ hidden.forEach(function(e){ e.style.display = ''; }); more.remove(); });
+          box.appendChild(more);
+        }
       }
       body.appendChild(box); boxes.push(box);
     });
     sub.onclick = function(){
       if(sub.disabled) return;
       sub.disabled = true;
+      if(!isCond && ans.form){   // 試合の形は、記録では、これまでと同じ「形態」「ボイスチャット」の2つに分けて残す
+        ans.party = ans.form.indexOf('ソロ') === 0 ? 'ソロ' : 'パーティー';
+        ans.vc = ans.form.indexOf('ボイスチャットあり') !== -1 ? '使った' : '使わなかった';
+      }
+      if(!isCond && ans.result && rtOf(ans.result)) rtSet(rtOf(ans.result));
+      if(!isCond && ans.rankTotal) rnSet(ans.rankTotal);
       qSend(st, isCond ? 'cond' : 'game', ans);
       if(!isCond && st.blockEnd){ st.stage = 'cond'; qSave(st); qOpen(st); return; }
       qClear(); back.classList.remove('show'); planAfterQ(st);
@@ -3331,7 +3405,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
         p: ['ゲームをしているあいだの声を、この端末の中で調べて、記録します。', '見ているのは、声の大きさ・高さ・話すはやさと、話した言葉です。'] },
       usage: { t: '使い方',
         a: '<div class="a-steps"><span>① 開始</span><span>② 基準</span><span>③ ゲーム</span><span>④ 停止</span></div>',
-        p: ['「開始」を押して、マイクとカメラを許可します。', 'はじめに、ふだんの声で少ししゃべります。そのあとはいつも通りゲームをして、終わったら「停止」を押します。'] },
+        p: ['「開始」を押して、マイクを許可します（顔が映る条件のときは、カメラも許可します）。', 'はじめに、ふだんの声で少ししゃべります。そのあとはいつも通りゲームをして、終わったら「停止」を押します。'] },
       base: { t: '基準づくり',
         a: '<div class="a-base"><div class="a-wave" style="justify-content:center"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="bar"><i></i></div><div class="t"><span>0:00</span><span>0:40</span></div></div>',
         p: ['最初の40秒くらいは、ふだんのゲーム中の調子でしゃべり続けてください。これがあなたの基準になります。', 'スマホは、口から同じ距離に置いたままにします。'] },
@@ -3345,8 +3419,8 @@ const gaugeCircle = document.getElementById('gaugeCircle');
         a: '<svg class="a-chart" width="250" height="104" viewBox="0 0 250 104"><path d="M10 80 C40 70 50 20 90 24 S130 78 150 70" fill="none" stroke="#9fb8c8" stroke-width="2.4" class="ln" stroke-linecap="round"/><path d="M96 38 C112 62 130 80 150 70" fill="none" stroke="#e0746c" stroke-width="2.4" class="rd" stroke-linecap="round"/><circle cx="60" cy="24" r="4" fill="#fff" class="bl"/><g class="bl" fill="none" stroke="#aeb3bb" stroke-width="1.4" stroke-linejoin="round" transform="translate(190 16) scale(1.4)"><path d="' + BOLT + '"/><path d="' + BOLT + '" transform="translate(8 0)"/></g></svg>',
         p: ['線は、スコアの動きです。白い点は、NGワードを聞き取ったところです。', '線が赤いあいだは、画面に何か出していた時間です。右の雷が多いほど、強い状態です。', '「多かった単語」は、聞き取った言葉の回数です。'] },
       help: { t: 'うまく動かないとき',
-        a: '<div class="a-help"><span>・マイクとカメラの許可</span><span>・ヘッドセットをつける</span><span>・画面は消さない</span></div>',
-        p: ['まず、マイクとカメラの許可を確かめてください。', 'スピーカーだとゲーム音を拾うので、ヘッドセットがおすすめです。', '画面を消したり、ほかのアプリに切り替えたりすると、止まります。'] }
+        a: '<div class="a-help"><span>・マイクの許可（顔の条件はカメラも）</span><span>・ヘッドセットをつける</span><span>・画面は消さない</span></div>',
+        p: ['まず、マイクの許可を確かめてください（顔が映る条件のときは、カメラの許可も）。', 'スピーカーだとゲーム音を拾うので、ヘッドセットがおすすめです。', '画面を消したり、ほかのアプリに切り替えたりすると、止まります。'] }
     };
     const back = document.getElementById('infoBack');
     function open(k){
