@@ -1712,7 +1712,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
 
   // 参加者の画面では、許可を求めるのは、「顔」の条件のときだけカメラ。ほかの条件では、マイクだけ
   function updatePermText(){
-    const dev = (isPt() && currentMode !== 'mirror') ? 'マイク' : 'マイクとカメラ';
+    const dev = 'マイクとカメラ';
     const mp = document.getElementById('modalPerm'); if(mp) mp.textContent = '開始を押すと、ブラウザが' + dev + 'の許可を確認します。';
     startBtn.textContent = dev + 'を開始';
     const ms = document.getElementById('mStartBtn'); if(ms) ms.textContent = dev + 'を開始';
@@ -1869,8 +1869,8 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     let camOk = true;
     voiceOff = !document.getElementById('voiceOn').checked;
     document.getElementById('voiceOn').disabled = true;
-    // 参加者の画面では、カメラは「顔」の条件のときだけ使う（なし・警告ではマイクだけ）。研究者の画面では、スイッチに従う
-    const wantCam = isPt() ? (currentMode === 'mirror') : document.getElementById('camOn').checked;
+    // カメラは、どの条件でも要求する（映すのは「顔」の条件だけ）。なし・警告で外すと、一部のスマホで文字起こしが取れなくなったため、元に戻した
+    const wantCam = document.getElementById('camOn').checked;
     // 音声認識は、ボタンを押した直後（ユーザー操作の中）に開始する。iPhoneなどは、許可ダイアログを待ったあとだと開始を拒否することがあるため
     sysReady = false;
     running = true;
@@ -3405,7 +3405,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
         p: ['ゲームをしているあいだの声を、この端末の中で調べて、記録します。', '見ているのは、声の大きさ・高さ・話すはやさと、話した言葉です。'] },
       usage: { t: '使い方',
         a: '<div class="a-steps"><span>① 開始</span><span>② 基準</span><span>③ ゲーム</span><span>④ 停止</span></div>',
-        p: ['「開始」を押して、マイクを許可します（顔が映る条件のときは、カメラも許可します）。', 'はじめに、ふだんの声で少ししゃべります。そのあとはいつも通りゲームをして、終わったら「停止」を押します。'] },
+        p: ['「開始」を押して、マイクとカメラを許可します。', 'はじめに、ふだんの声で少ししゃべります。そのあとはいつも通りゲームをして、終わったら「停止」を押します。'] },
       base: { t: '基準づくり',
         a: '<div class="a-base"><div class="a-wave" style="justify-content:center"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="bar"><i></i></div><div class="t"><span>0:00</span><span>0:40</span></div></div>',
         p: ['最初の40秒くらいは、ふだんのゲーム中の調子でしゃべり続けてください。これがあなたの基準になります。', 'スマホは、口から同じ距離に置いたままにします。'] },
@@ -3419,8 +3419,8 @@ const gaugeCircle = document.getElementById('gaugeCircle');
         a: '<svg class="a-chart" width="250" height="104" viewBox="0 0 250 104"><path d="M10 80 C40 70 50 20 90 24 S130 78 150 70" fill="none" stroke="#9fb8c8" stroke-width="2.4" class="ln" stroke-linecap="round"/><path d="M96 38 C112 62 130 80 150 70" fill="none" stroke="#e0746c" stroke-width="2.4" class="rd" stroke-linecap="round"/><circle cx="60" cy="24" r="4" fill="#fff" class="bl"/><g class="bl" fill="none" stroke="#aeb3bb" stroke-width="1.4" stroke-linejoin="round" transform="translate(190 16) scale(1.4)"><path d="' + BOLT + '"/><path d="' + BOLT + '" transform="translate(8 0)"/></g></svg>',
         p: ['線は、スコアの動きです。白い点は、NGワードを聞き取ったところです。', '線が赤いあいだは、画面に何か出していた時間です。右の雷が多いほど、強い状態です。', '「多かった単語」は、聞き取った言葉の回数です。'] },
       help: { t: 'うまく動かないとき',
-        a: '<div class="a-help"><span>・マイクの許可（顔の条件はカメラも）</span><span>・ヘッドセットをつける</span><span>・画面は消さない</span></div>',
-        p: ['まず、マイクの許可を確かめてください（顔が映る条件のときは、カメラの許可も）。', 'スピーカーだとゲーム音を拾うので、ヘッドセットがおすすめです。', '画面を消したり、ほかのアプリに切り替えたりすると、止まります。'] }
+        a: '<div class="a-help"><span>・マイクとカメラの許可</span><span>・ヘッドセットをつける</span><span>・画面は消さない</span></div>',
+        p: ['まず、マイクとカメラの許可を確かめてください。', 'スピーカーだとゲーム音を拾うので、ヘッドセットがおすすめです。', '画面を消したり、ほかのアプリに切り替えたりすると、止まります。'] }
     };
     const back = document.getElementById('infoBack');
     function open(k){
