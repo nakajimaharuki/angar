@@ -598,6 +598,14 @@
     <div class="qfoot"><span class="qhint" id="qHint"></span><button class="btn" id="qSubmit" disabled>送信する</button></div>
   </div>
 </div>
+<div class="modal-back" id="asrBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="asrTitle">
+    <h2 id="asrTitle">文字起こしを確認できませんでした</h2>
+    <p id="asrMsg"></p>
+    <div class="mbtns"><button class="btn sub" id="asrGo" style="display:none">このまま始める</button><button class="btn" id="asrRetry">もう一度確認する</button></div>
+  </div>
+</div>
+<div id="asrBanner" style="display:none; position:fixed; left:10px; right:10px; bottom:10px; z-index:700; background:#fff3cd; color:#5a4100; border:1px solid #d99a00; border-radius:10px; padding:10px 12px; font-size:13px; line-height:1.5">文字起こしが止まっているかもしれません。声は拾えていますが、言葉が届いていません。うまくいかない場合は、いったんページを閉じて、Safariで開き直してください。</div>
 <div class="modal-back" id="clearBack">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
     <h2 id="clearTitle">記録を消しますか？</h2>
@@ -613,6 +621,7 @@
     <p>ヘッドセットをつけ、画面は点けたままにしてください。</p>
     <p>開始すると、最初に普段の話し声で基準を取ります（声の大きさ・ピッチ・話す速さ）。以降は、その基準との比較で判定します。</p>
     <p id="modalPlan" style="display:none"></p>
+    <p id="modalEnv" style="display:none; color:#a4281f; font-weight:700"></p>
     <p id="modalNoRec">映像・音声は保存されません。声の数値と文字起こしだけを記録します。</p>
     <p id="modalData" style="display:none">記録は、この端末には自動では残りません。スコアの推移、聞き取った文章、NGワードの回数が、研究者の記録先に送られます。音声と映像、氏名は送られません。</p>
     <div class="mbtns"><button class="btn sub" id="modalCancel">やめる</button><button class="btn" id="modalOk">開始する</button></div>
@@ -1891,6 +1900,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     // 音声認識は、ボタンを押した直後（ユーザー操作の中）に開始する。iPhoneなどは、許可ダイアログを待ったあとだと開始を拒否することがあるため
     sysReady = false;
     running = true;
+    asrStatReset();
     setupSpeechRecognition();
     function abortStart(){
       running = false;
@@ -1937,6 +1947,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
       }
     }
 
+    asrStat.camOk = !!(stream && stream.getVideoTracks && stream.getVideoTracks().length);
     attachCamera();
 
     acquireWakeLock();
@@ -2469,7 +2480,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     const c = {
       v: 1, key: (upKey.value || '').trim(), sessionId: Uplink.sessionId, code: (upCode.value || '').trim() || '未設定',
       seq: Uplink.seq, final: !!final, startedAt: Uplink.startedAt, mode: currentMode, gameNo: curGame || '', gameTotal: PLAN ? PLAN.total : '', order: PLAN ? PLAN.orderStr : '', genre: genreSelect.value, voiceOff: voiceOff,
-      baseRms: baseRms, pitchBaseline: pitchBaseline, baseRate: baseRate,
+      baseRms: baseRms, pitchBaseline: pitchBaseline, baseRate: baseRate, asr: asrSnapshot(),
       samples: samples.slice(I.s).map(function(x){ return [Math.round(x.t * 10) / 10, x.clock, Math.round(x.score * 10) / 10, Math.round((x.vol || 0) * 100) / 100, x.rate == null ? '' : Math.round(x.rate * 100) / 100, x.level,
         x.f0 == null ? '' : Math.round(x.f0), x.f0sd == null ? '' : Math.round(x.f0sd * 100) / 100, x.vsd == null ? '' : Math.round(x.vsd * 100) / 100, x.f0max == null ? '' : Math.round(x.f0max)]; }),
       ng: ngEvents.slice(I.n).map(function(x){ return [Math.round(x.t * 10) / 10, x.word, x.cat, x.pts]; }),
@@ -2859,9 +2870,64 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     calibText.innerHTML = '<b>基準を取得しました</b>：話し声の大きさ ' + Math.round(baseRms * 100 * 3.2) +
       '／ピッチ ' + Math.round(pitchBaseline) + 'Hz／テンポ ' + baseRate.toFixed(1) + '山/秒 <span class="calib-sub">（ここからは基準との比較で判定します。取り直しは「声の基準を取り直す」）</span>';
     badgePitch.textContent = 'ピッチ：基準' + Math.round(pitchBaseline) + 'Hz';
+    asrCheckAfterCalibration();
   }
 
-  let asrBlocked = false, asrRestarts = 0, lastAsrResultTs = 0, asrWatch = null;
+  let asrBlocked = false, asrRestarts = 0, lastAsrResultTs = 0, asrWatch = null, asrWatchLast = 0;
+  // ===== 文字起こしの確認と見張り =====
+  function detectEnv(){
+    const ua = navigator.userAgent || '';
+    const touch = (navigator.maxTouchPoints || 0) > 1;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch);
+    const inapp = /Line\/|FBAN|FBAV|Instagram|Twitter|MicroMessenger|Discord|TikTok|KAKAOTALK|GSA\/|Snapchat|NAVER/i.test(ua);
+    const alt = /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|YaBrowser/i.test(ua) || !!navigator.brave;
+    const sr = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    const safari = ios && /Safari/.test(ua) && !alt && !inapp;
+    let name = 'other';
+    if(inapp) name = 'inapp'; else if(navigator.brave) name = 'brave'; else if(/CriOS/.test(ua)) name = 'chrome-ios'; else if(/FxiOS/.test(ua)) name = 'firefox-ios'; else if(/EdgiOS|Edg\//.test(ua)) name = 'edge'; else if(safari) name = 'safari-ios'; else if(/Chrome\//.test(ua)) name = ios ? 'chrome-ios' : 'chrome'; else if(/Safari\//.test(ua)) name = 'safari';
+    let msg = '';
+    if(!sr) msg = 'このブラウザは、声の文字起こしに対応していません。iPhone・iPadは、Safariで開き直してください。';
+    else if(inapp) msg = 'アプリの中のブラウザでは、文字起こしが取れないことがあります。リンクを長押しして、Safariで開き直してください。';
+    else if(ios && !safari) msg = 'iPhone・iPadでは、Safari以外（BraveやChromeなど）だと、文字起こしが取れないことがあります。Safariで開き直してください。';
+    return { name: name, ios: ios, sr: sr, inapp: inapp, safari: safari, bad: !!msg, msg: msg, ua: ua.slice(0, 160) };
+  }
+  const ENV = detectEnv();
+  const asrStat = { results: 0, firstMs: null, errors: {}, watchRestarts: 0, tries: 0, checkOk: null, skipped: false, camOk: null, t0: 0 };
+  function asrStatReset(){ asrStat.results = 0; asrStat.firstMs = null; asrStat.errors = {}; asrStat.watchRestarts = 0; asrStat.tries = 0; asrStat.checkOk = null; asrStat.skipped = false; asrStat.t0 = performance.now(); }
+  function asrSnapshot(){
+    return { b: ENV.name, ios: ENV.ios ? 1 : 0, sr: ENV.sr ? 1 : 0, ua: ENV.ua, res: asrStat.results, first: asrStat.firstMs, restarts: asrRestarts, wr: asrStat.watchRestarts, err: asrStat.errors, chk: asrStat.checkOk === null ? '' : (asrStat.checkOk ? 1 : 0), tries: asrStat.tries, skip: asrStat.skipped ? 1 : 0, cam: asrStat.camOk === null ? '' : (asrStat.camOk ? 1 : 0) };
+  }
+  const asrBackEl = document.getElementById('asrBack'), asrMsgEl = document.getElementById('asrMsg'), asrGoBtn = document.getElementById('asrGo'), asrRetryBtn = document.getElementById('asrRetry'), asrBannerEl = document.getElementById('asrBanner');
+  (function(){
+    const me = document.getElementById('modalEnv');
+    if(me && ENV.bad){ me.textContent = '【ご注意】' + ENV.msg; me.style.display = ''; }
+  })();
+  // 基準づくりの直後に、文字起こしが1件でも届いたかを確かめる（届かないときは、その場で知らせる）
+  function asrCheckAfterCalibration(){
+    if(!isPt() || voiceOff || fileMode) return;
+    const spoke = calibPitch.length >= 10;       // 声そのものは拾えていたか
+    asrStat.tries++;
+    if(asrStat.results > 0){ asrStat.checkOk = true; return; }
+    asrStat.checkOk = false;
+    let m;
+    if(!ENV.sr) m = 'このブラウザは、文字起こしに対応していません。' + ENV.msg;
+    else if(!spoke) m = '声がほとんど拾えませんでした。画面の案内に沿って、いつもの声で、少し長めに話してください。';
+    else m = '声は拾えていますが、言葉の文字起こしが届いていません。次のことを試してください：\n・iPhone・iPadは、Safariで開いている（BraveやChrome、アプリ内のブラウザではなく）\n・ほかのタブやアプリを閉じる（通話・ボイスチャットのアプリも）\n・Safariの設定で、このサイトのマイクとカメラを「許可」にする';
+    asrMsgEl.innerHTML = m.replace(/\n/g, '<br>');
+    asrGoBtn.style.display = asrStat.tries >= 2 ? '' : 'none';
+    exitBlackout();   // 黒い画面の上には出せないので、いったん解除する
+    asrBackEl.classList.add('show');
+  }
+  asrRetryBtn.addEventListener('click', function(){
+    asrBackEl.classList.remove('show');
+    // 音声認識を作り直して、基準づくりをやり直す（その間に、文字起こしが届くかを見る）
+    if(recognition){ try{ recognition.onend = null; recognition.abort ? recognition.abort() : recognition.stop(); }catch(e){} }
+    const keep = { tries: asrStat.tries, errors: asrStat.errors, wr: asrStat.watchRestarts };
+    setupSpeechRecognition();
+    asrStat.tries = keep.tries; asrStat.errors = keep.errors; asrStat.watchRestarts = keep.wr;
+    if(running){ beginCalibration(); }
+  });
+  asrGoBtn.addEventListener('click', function(){ asrStat.skipped = true; asrBackEl.classList.remove('show'); maybeEnterBlackout(); });
   const fileMode = !!(window.location && window.location.protocol === 'file:');
   if(fileMode){ document.getElementById('fileWarn').style.display = 'block'; }
 
@@ -2886,12 +2952,13 @@ const gaugeCircle = document.getElementById('gaugeCircle');
       badgeSpeech.classList.remove('warn');
       badgeSpeech.classList.add('on');
     };
-    recognition.onresult = function(e){ lastAsrResultTs = performance.now(); asrDiag('文字起こし中（受信 ' + new Date().toLocaleTimeString('ja-JP') + '）'); handleSpeech(e); };
+    recognition.onresult = function(e){ lastAsrResultTs = performance.now(); asrStat.results++; if(asrStat.firstMs === null) asrStat.firstMs = Math.round(performance.now() - asrStat.t0); if(asrBannerEl) asrBannerEl.style.display = 'none'; asrDiag('文字起こし中（受信 ' + new Date().toLocaleTimeString('ja-JP') + '）'); handleSpeech(e); };
     recognition.onaudiostart = function(){ asrDiag('音声認識がマイクを開きました'); };
     recognition.onspeechstart = function(){ asrDiag('声を検出。文字起こし待ち…'); };
     recognition.onnomatch = function(){ asrDiag('声は聞こえたが言葉にできませんでした'); };
     recognition.onerror = function(ev){
       const code = ev && ev.error;
+      if(code){ asrStat.errors[code] = (asrStat.errors[code] || 0) + 1; }
       if(code && code !== 'aborted'){ asrDiag('エラー: ' + code + (code === 'no-speech' ? '（声が検出されませんでした）' : code === 'audio-capture' ? '（マイクを取れません。他のアプリや計測と競合している可能性）' : '')); }
       // no-speech / aborted は普通に起こる。許可の問題とネットワークの問題だけ知らせる
       if(code === 'not-allowed' || code === 'service-not-allowed'){
@@ -2930,6 +2997,16 @@ const gaugeCircle = document.getElementById('gaugeCircle');
         badgeSpeech.textContent = '音声認識：応答なし（声は拾えています）';
         badgeSpeech.classList.remove('on'); badgeSpeech.classList.add('warn');
       }
+      // 声は出ているのに、45秒以上、文字起こしが来ないときは、音声認識を作り直す（最大5回）。60秒を超えたら、画面にも知らせる
+      if(now - lastVoicedTs < 3000 && now - lastAsrResultTs > 45000 && asrStat.watchRestarts < 5 && now - (asrWatchLast || 0) > 45000){
+        asrWatchLast = now;
+        const keep = { tries: asrStat.tries, errors: asrStat.errors, wr: asrStat.watchRestarts + 1, results: asrStat.results, first: asrStat.firstMs, chk: asrStat.checkOk, skip: asrStat.skipped, t0: asrStat.t0 };
+        if(recognition){ try{ recognition.onend = null; recognition.abort ? recognition.abort() : recognition.stop(); }catch(e){} }
+        setupSpeechRecognition();
+        asrStat.tries = keep.tries; asrStat.errors = keep.errors; asrStat.watchRestarts = keep.wr; asrStat.results = keep.results; asrStat.firstMs = keep.first; asrStat.checkOk = keep.chk; asrStat.skipped = keep.skip; asrStat.t0 = keep.t0;
+        return;
+      }
+      if(isPt() && now - lastVoicedTs < 3000 && now - lastAsrResultTs > 60000 && asrBannerEl){ asrBannerEl.style.display = 'block'; }
     }, 3000);
   }
 
