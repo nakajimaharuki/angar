@@ -1679,14 +1679,14 @@ const gaugeCircle = document.getElementById('gaugeCircle');
   // 毎フレーム呼ぶ。音量の包絡線の山を数えて、直近のテンポ（山/秒）を更新する
   // 暗騒音（その場の何も話していないときの音量）を追いかけ、「声が出ている」とみなす最低ラインを決める。
   // 固定値だと、マイクの感度が低い端末で「声が遠い」状態がずっと続くため。
-  let noiseFloor = 0.002;
+  let noiseFloor = 0.001;
   let noiseWarm = 60;   // 開始直後の約1秒は、周囲の音量を素早く学習する
   function trackNoise(rms){
     if(noiseWarm > 0){ noiseWarm--; noiseFloor += (rms - noiseFloor) * 0.2; return; }
     if(rms < noiseFloor) noiseFloor += (rms - noiseFloor) * 0.2;
     else if(rms < noiseFloor * 2) noiseFloor += (rms - noiseFloor) * 0.01;   // 静かなときだけ追従（話している間は上げない）
   }
-  function voiceGate(){ return Math.min(0.02, Math.max(0.0015, noiseFloor * 2.5)); }
+  function voiceGate(){ return Math.min(0.02, Math.max(0.001, noiseFloor * 2.5)); }
 
   function updateRate(rms, nowTs, dt){
     trackNoise(rms);
@@ -2840,7 +2840,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
     calibPitch = [];
     calibRms = [];
     calibRate = [];
-    noiseFloor = 0.002; noiseWarm = 60;
+    noiseFloor = 0.001; noiseWarm = 60;
     resetRateTracker();
     score = 0;
     baseRms = null;
@@ -2858,7 +2858,7 @@ const gaugeCircle = document.getElementById('gaugeCircle');
 
   function finishCalibration(){
     pitchBaseline = median(calibPitch);
-    baseRms = Math.max(0.002, median(calibRms));
+    baseRms = Math.max(0.001, median(calibRms));
     baseRate = calibRate.length >= 10 ? Math.max(2, median(calibRate)) : 5; // 取れなかったときは標準的な値(5山/秒)
     pitchSmoothed = pitchBaseline;
     rmsSmoothed = baseRms;
